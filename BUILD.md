@@ -83,6 +83,7 @@ Then run:
 npm test
 npm run test:ui
 npm run test:electron
+npm run screenshots
 ```
 
 ### Backend and storage tests — `npm test`
@@ -136,6 +137,10 @@ DISPLAY=:98 npm run test:electron
 ```
 
 Xvfb needs `xauth` and XKB data. Without `DISPLAY` or `WAYLAND_DISPLAY`, the test prints a skip notice and exits with code 0.
+
+### Screenshot gallery — `npm run screenshots`
+
+Captures the 21 browser-preview images used in the README. The script starts a private server with temporary folders, fills them with sample notes, projects, files, recent items, and activity, then drives the real desktop in headless Chromium at 1440×900. It covers the launcher, Calculator, Notes, Files with its editor, Workspace tabs, System Monitor, Browser, Riff's quick menu, a multitasking window layout, every Settings pane, the three alternate themes, and a 1024×768 compact layout. `electron.png` comes from `npm run test:electron`; `electron-browser.png` is a manual screenshot of github.com loaded in the Electron Browser. Run this script after `npm run test:ui` so the README images keep the sample content.
 
 ## 3. Build the bootable live image
 

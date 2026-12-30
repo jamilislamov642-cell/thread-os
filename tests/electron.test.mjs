@@ -132,7 +132,6 @@ try {
     assert.doesNotMatch(guests.userAgent, /Electron|ThreadOS|thread-os/i, `webview UA should look like plain Chromium: ${guests.userAgent}`);
     assert.match(guests.userAgent, /Chrome\/\d+/);
     assert.match(await page.locator('.window[data-app="browser"] .window-title').textContent(), /Browser|127\.0\.0\.1|health/);
-    await page.screenshot({ path: path.join(SHOTS, 'electron-browser.png'), animations: 'disabled' });
   });
 
   await step('a target=_blank / window.open request opens inside the same Browser webview, not a new window', async () => {
