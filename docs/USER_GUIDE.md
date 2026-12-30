@@ -1,335 +1,175 @@
-# ThreadOS User Guide
+# Thread OS user guide
 
-This guide walks you through building, booting, testing, and extending ThreadOS.
+Thread OS opens straight into the desktop. You do not need a terminal for daily work.
 
----
-
-## 1. Prerequisites
-
-### Ubuntu / Debian (x86_64 or ARM64)
-
-```bash
-sudo apt-get update
-sudo apt-get install -y gcc nasm qemu-system-x86 xorriso mtools make
-
-# On ARM64 (e.g. Apple Silicon, Raspberry Pi, AWS Graviton) also install the
-# i686 cross-compiler:
-sudo apt-get install -y gcc-i686-linux-gnu
-```
-
-### macOS (Homebrew)
-
-```bash
-brew install nasm qemu xorriso
-# For cross-compilation on Apple Silicon, use a Docker container (see below)
-```
-
----
-
-## 2. Building
-
-From the repository root:
-
-```bash
-make
-```
-
-Build outputs in `dist/`:
-
-| Output | Description |
-|---|---|
-| `threados.img` | 1.44 MB bootable floppy/raw drive image |
-| `threados.iso` | Bootable El Torito ISO (works in any VM) |
-| `boot.bin` | 512-byte MBR bootloader |
-| `kernel.bin` | Flat kernel binary |
-| `kernel.elf` | Kernel with debug symbols (for GDB) |
-
-Clean build:
-
-```bash
-make clean && make
-```
-
----
-
-## 3. Running
-
-Use the launcher script or the Makefile targets:
-
-```bash
-# GUI mode (VGA display in a QEMU window)
-./scripts/run.sh
-# or: make run
-
-# Headless serial console (Ctrl-A then X to exit)
-./scripts/run.sh --serial
-# or: make run-serial
-
-# Boot from the ISO image
-./scripts/run.sh --iso
-# or: make run-iso
-
-# VNC mode (connect a VNC viewer to localhost:5901)
-./scripts/run.sh --vnc
-```
-
-The shell and all OS output appear both in the VGA window and over COM1 serial, so you can interact through whichever you prefer.
-
----
-
-## 4. Automated Testing
-
-ThreadOS includes a self-verifying test suite that boots the OS inside QEMU, exercises every shell command through the serial console, and asserts correct kernel behavior:
-
-```bash
-./scripts/test.sh
-```
-
-Expected output:
-
-```
-[TEST] Booting ThreadOS in QEMU and executing commands...
-=== VERIFICATION RESULTS ===
-  [PASS] BIOS handoff
-  [PASS] MBR bootloader
-  [PASS] Kernel startup banner
-  [PASS] Protected-mode shell
-  [PASS] Help command
-  [PASS] Thread table listing
-  [PASS] Thread spawn
-  [PASS] Second thread spawn
-  [PASS] Background thread execution
-  [PASS] Atomic concurrency counting
-  [PASS] Concurrency benchmark passed
-  [PASS] Memory management command
-  [PASS] Uptime command
-  [PASS] About command
-  [PASS] Clean shutdown
-[TEST] All verification checks PASSED!
-```
-
----
-
-## 5. Shell Command Reference
-
-| Command | Usage | Description |
-|---|---|---|
-| `help` | `help` | Lists all commands with short descriptions |
-| `threads` / `ps` | `threads` | Live thread table (TID, name, state, priority, ticks, switches) |
-| `spawn` | `spawn <name> [priority 0-3]` | Launches an asynchronous worker thread that computes primes |
-| `kill` | `kill <tid>` | Terminates a thread by its ID |
-| `bench` / `stress` | `bench` | 3 worker threads atomically increment a shared counter 60,000 times to verify true preemptive concurrency |
-| `ticker` | `ticker` | Toggles persistent background thread printing uptime every second |
-| `matrix` | `matrix` | Toggles digital rain demo thread in the background |
-| `sleep` | `sleep [ms]` | Puts the shell thread to sleep; other threads keep running |
-| `mem` | `mem` | Displays heap total, used, free, and thread stack statistics |
-| `uptime` | `uptime` | Prints seconds and h:m:s since boot |
-| `color` | `color` | Cycles VGA color themes |
-| `clear` | `clear` | Clears the VGA screen |
-| `about` | `about` | System information, build details, and architecture |
-| `reboot` | `reboot` | Resets the CPU |
-| `shutdown` | `shutdown` | Powers off the VM (QEMU/VirtualBox ACPI) |
-
-**Try this demo sequence** after boot:
+## The desktop at a glance
 
 ```text
-ThreadOS> help
-ThreadOS> spawn alpha
-ThreadOS> spawn beta 2
-ThreadOS> threads
-ThreadOS> sleep 3000
-ThreadOS> bench
-ThreadOS> mem
-ThreadOS> uptime
-ThreadOS> shutdown
+┌────┬──────────────────────────────────────────────┬──────────────────┐
+│    │  Workspace hub (projects, recent, activity)  │  Quick note      │
+│ R  │                                              ├──────────────────┤
+│ a  │        App windows open over this area       │  System activity │
+│ i  │                                              │  live CPU, RAM,  │
+│ l  │                                              │  network         │
+├────┴──────────────────────────────────────────────┴──────────────────┤
+│ Launcher · pinned/running apps            network · CPU · clock/date │
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
-Notice how `alpha` and `beta` print asynchronously while you keep typing, and how `sleep` lets background work continue unimpeded.
+Riff the raccoon floats on the desktop. By default Riff sits in the lower-right area, clear of the taskbar.
 
----
+- **Top bar (left rail):** logo/launcher button at the top, then Workspace, Browser, Files, Notes, Calculator, System Monitor, and Settings. A paw button at the bottom hides or shows Riff.
+- **Workspace:** the central hub. It stays behind app windows. Click its rail icon to minimize open apps and return to it.
+- **Right column:** Quick note (saves as you type, up to 4,000 characters) and System activity. On narrower windows the column becomes a slide-out drawer, opened by the taskbar's panel button.
+- **Bottom taskbar:** launcher button, pinned apps, running apps that are not pinned, a widgets button on narrow screens, network state, a CPU sparkline, and the time and date. Click the time/network area to open System Monitor.
 
-## 6. Writing Your First Kernel Thread
+## Starting apps
 
-Every thread is just a C function with signature `void fn(void *arg)`. The scheduler handles stack allocation, context switching, and cleanup automatically.
+- Click the **Thread logo** in the rail or the **launcher button** on the taskbar, or press `Alt+Space`.
+- Type part of an app name or description, for example `calc` or `notes`.
+- Use `↑` and `↓` to pick, then press `Enter`.
+- Press `Esc` or click outside to close the launcher.
+- Single-click icons in the rail or taskbar to open or focus an app.
 
-### Example: Fibonacci worker thread
+The launcher searches these apps: Workspace, Browser, Files, Notes, Calculator, System Monitor, and Settings.
 
-Edit `kernel/main.c` (or add a new shell command in `kernel/shell.c`):
+## Windows
 
-```c
-#include "thread.h"
-#include "vga.h"
+| Action | How |
+|:--|:--|
+| Move | Drag the title bar. Dragging a maximized window pulls it back to its old size and keeps it under the pointer. |
+| Resize | Drag any edge or corner. Each app has a minimum size. |
+| Maximize / restore | Click the square button, or double-click the title bar. |
+| Minimize | Click the minus button. Click the app's taskbar button to bring it back. |
+| Close | Click the X. Unsaved work is saved or flushed where the app supports it (Notes, Files, quick note). |
+| Switch apps | Click the taskbar icon of another app, click a visible window, or press `Alt+Tab`. |
 
-static void fib_worker(void *arg) {
-    (void)arg;
-    uint32_t a = 0, b = 1;
-    for (int i = 0; i < 30; i++) {
-        vga_printf("[fib] F(%d) = %u\n", i, a);
-        uint32_t c = a + b;
-        a = b;
-        b = c;
-        thread_sleep(500);   // yield CPU and sleep 500 ms
-    }
-    vga_printf("[fib] done.\n");
-    // Thread exits automatically when fn returns
-}
-```
+Each app opens only one window. If it is already open, launching it again focuses and restores it. If an app asks to open a specific item (for example "Open in Files" on a project), the open window navigates to that item.
 
-Launch it anywhere in the kernel:
+Window and taskbar states:
 
-```c
-// name, entry function, argument, priority (0=high, 1=normal, 2=low, 3=idle)
-thread_create("fibonacci", fib_worker, NULL, 1);
-```
+- The active window has a brighter border and its taskbar icon is highlighted.
+- Inactive open windows are dimmer.
+- Running apps have a small indicator on their taskbar icon.
+- Minimized apps stay in the taskbar with a dimmed indicator.
 
-### Thread API quick reference
+## Workspace hub
 
-| Function | Description |
-|---|---|
-| `int thread_create(const char *name, thread_entry_fn fn, void *arg, int priority)` | Creates and enqueues a new thread. Returns TID on success, -1 on failure. |
-| `void thread_yield(void)` | Voluntarily gives up the remainder of the current time slice. |
-| `void thread_sleep(uint32_t ms)` | Puts the calling thread to sleep for `ms` milliseconds. |
-| `void thread_exit(void)` | Terminates the calling thread immediately. |
-| `int thread_kill(int tid)` | Terminates the specified thread by TID. Returns 0 on success. |
-| `thread_t *thread_current(void)` | Returns a pointer to the calling thread's control block. |
+The Workspace has three tabs:
 
----
+- **Projects:** shows project cards. Each card lists the type, file count, creation time, and an "Open in Files" button. Use the **New project** button or the form's **Create** button to make a project. Enter a name, choose a type (Starter, Writing, or Design), and press Create. Thread OS creates a real folder under `Projects/<name>` with two starter files:
+  - Starter: `README.md`, `ideas.md`
+  - Writing: `README.md`, `notes.md`
+  - Design: `README.md`, `palette.md`
+- **Recent:** apps, notes, files, folders, and websites you opened recently. Click an item to reopen it. Use the clear button to empty the list; your files and notes stay.
+- **Activity:** a short trail of real changes: created, updated, and deleted notes; created, saved, renamed, and deleted files; created and deleted projects. Use the clear button to empty the trail only.
 
-## 7. Synchronization Primitives
+The left column also shows counts for Local files and Saved notes. They link to Files and Notes. The form shows clear errors for empty names, duplicate names, and characters that are not allowed.
 
-For shared data accessed by multiple threads:
+## Riff the raccoon
 
-```c
-#include "sync.h"
+Riff is a small floating companion drawn in gray, charcoal, and blue with a dark eye mask.
 
-static spinlock_t lock;
-static volatile uint32_t counter = 0;
+- **Click Riff** to open the quick menu: Google, Browser, Files, Notes, Calculator, Settings, and Monitor. Each opens the real app. Google opens Browser at `https://www.google.com/`.
+- **Drag Riff** to move. Riff stays inside the desktop and the new position is saved.
+- **Keyboard:** press `Tab` until Riff has focus, then `Enter` or `Space` to open or close the menu. `Esc` closes the menu.
+- **Hide or show:** open the menu and choose **Tuck away**, click the paw button at the bottom of the rail, or use **Settings → Riff → Show Riff on the desktop**. The rail paw and Settings switch bring Riff back.
+- **Bobbing, tail, and blinking** run gently. They stop when you turn off desktop animations, when your system asks for reduced motion, and while you drag Riff.
 
-void worker(void *arg) {
-    (void)arg;
-    spinlock_init(&lock);          // initialize once
-    spinlock_acquire(&lock);       // acquires or yields while contended
-    counter++;
-    spinlock_release(&lock);
-}
+Riff floats above app windows so the shortcuts stay one click away. Move Riff somewhere clear, or hide Riff if you prefer an empty desktop.
 
-// Or use lock-free atomic counters directly:
-atomic_inc(&counter);
-atomic_add(&counter, 10);
-```
+## Apps
 
-Mutexes (`mutex_t`, `mutex_init`, `mutex_lock`, `mutex_unlock`) are also available with owner-TID tracking.
+### Browser
 
----
+- Type a website address, like `example.com`, or search words, like `thread os wallpaper`, into the Google search box on the start page or the address bar at the top.
+- In the **Electron session**, the page loads inside the Browser window. The badge reads **IN APP**.
+  - Back, Forward, Reload, and Home work with real page history.
+  - Links that try to open a new tab or window open in the same Browser window instead. No extra windows appear.
+  - A failed page shows a clear error with a **Try again** button.
+  - The external-link button asks the system to open the current page in the default system browser. If none is installed, a message explains that pages open in the window instead.
+- In the **web preview** (`npm start`), the badge reads **NEW TAB** and sites open in a new browser tab. Allow pop-ups for the preview if your browser blocks them.
+- Quick links: Google, YouTube, GitHub, Wikipedia, and jynza.cc.
+- Only `http:` and `https:` pages can load. Typed addresses without a scheme get `https://`. Anything else is treated as a Google search.
+- Google can show a cookie-consent or "unusual traffic" page on some networks. That comes from Google.
+- Visited pages appear in Workspace → Recent.
 
-## 8. Booting on Real Hardware
+### Files
 
-1. Insert a USB flash drive and identify its device node (e.g. `/dev/sdX`):
+- The left sidebar lists **Places**: Files (root), Documents, Projects, Downloads, and Pictures.
+- Click a folder to select it; double-click (or use **Open folder**) to enter. Use the breadcrumb path or the up arrow to go back.
+- Type in **Filter files** to filter the current folder.
+- **New folder** and **New file** ask for a name in a small dialog. New text files open in the editor right away.
+- Select a text file to see and edit its content in the right preview pane. The Save button and `Ctrl+S` / `Cmd+S` save changes. The state label shows Saved, Unsaved changes, Saving, or Not saved.
+- **Rename** and **Delete** act on the selected item. Delete asks for confirmation and cannot be undone.
+- Folders are deleted with everything inside them, after a confirmation.
+- Text files are limited to 256 KB. Binary files, including images, can be listed but not opened as text. Images have no viewer yet.
+- Every create, save, rename, and delete is written to disk and appears in Activity.
 
-   ```bash
-   lsblk
-   ```
+### Notes
 
-2. Write the image directly to the drive (**replace `/dev/sdX` with your device**; this will overwrite it):
+- The left side lists notes, newest first. Use **Search notes** to filter by title or text.
+- Click **New note** to create one. Edit the title and body. Changes save automatically about a second after you stop typing; the state label shows Saving, Saved, or Not saved. `Ctrl+S` / `Cmd+S` saves at once.
+- Click **Delete note** (trash icon) to remove a note. Confirm in the dialog.
+- Notes survive restarts and page reloads. Recent notes appear in Workspace → Recent.
+- The note editor is plain text.
 
-   ```bash
-   sudo dd if=dist/threados.img of=/dev/sdX bs=512 status=progress conv=fdatasync
-   ```
+### Settings
 
-3. Reboot your PC, enter the BIOS/UEFI boot menu, and select the USB drive in **Legacy / CSM boot mode** (ThreadOS uses the classic MBR boot path).
+Settings has four tabs. Every change saves to `preferences.json` right away.
 
----
+- **Appearance:** choose wallpaper (Aurora, Midnight, Nebula, Graphite) and accent colour (Sky, Violet, Mint, Rose). The preview updates at once. Turn **Desktop animations** off to stop window transitions and Riff's bob/blink, and to reduce glow effects.
+- **Riff:** turn Riff on or off, drag the X and Y sliders to fine-tune position, or click **Reset to bottom right**. The switches use the saved position immediately.
+- **Taskbar:** six apps can be pinned: Browser, Files, Notes, Calculator, System Monitor, and Settings. Use the arrows to reorder pinned apps and the switch to pin or unpin each one. Unpinned running apps still show in the open-window area of the taskbar.
+- **System:** eight live facts about this computer (Thread OS version, operating system, architecture, hostname, processor, memory, kernel, desktop session uptime) plus the real storage paths. Buttons open Files and System Monitor.
 
-## 9. Booting in Virtual Machines
+### Calculator
 
-### VirtualBox
-1. Create a new VM: Type "Other", Version "Other/Unknown (32-bit)", RAM: 64 MB.
-2. In Storage settings, either:
-   - Attach `dist/threados.iso` as the Optical Drive, or
-   - Add a Floppy Controller and attach `dist/threados.img`.
-3. Start the VM.
+- Click the keys or type when the Calculator window is active. Digits, `+`, `-`, `*` or `x`, `/`, `%`, `.`, `Enter` or `=`, `Backspace`, and `Esc` all work.
+- `AC` or `Esc` clears everything. `±` changes the sign. `%` divides the current number by 100.
+- Dividing by zero shows **Error** and "Cannot divide by zero". Press any digit, `AC`, or `Esc` to recover.
+- The display groups thousands and shows a short history line above the current value.
 
-### VMware Workstation / Player
-1. Create a Custom VM, Guest OS: "Other" 32-bit.
-2. Mount `dist/threados.iso` as CD/DVD drive.
-3. Power on.
+### System Monitor
 
-### QEMU (command line)
+- CPU, memory, and uptime cards update every two seconds with real data from the service.
+- The CPU graph keeps the last 48 samples. Each new sample shifts the line along and draws a thin glowing stroke.
+- Per-core bars show each logical CPU. Facts below list processor, operating system, architecture, hostname, network, kernel, Thread OS version, and today's date.
+- If the service stops, the rest of the desktop warns with a toast and the monitor stops updating.
 
-```bash
-# ISO
-qemu-system-i386 -cdrom dist/threados.iso -m 64M -serial mon:stdio
+## Live information and the clock
 
-# Floppy image
-qemu-system-i386 -fda dist/threados.img -m 64M -serial mon:stdio
+- The taskbar clock uses your computer's local time (24-hour format) and shows the short date. The Workspace shows the time, long date, and a greeting.
+- The network pill shows **Online** when an interface has an address, a default route exists, and the browser reports online. It shows **Connected** with no default route, **No internet** when the browser is offline, and **Offline** when no interface is up.
+- CPU usage comes from real CPU-time differences. RAM usage is real used memory (total minus free) and updates every two seconds. Values can look busy just after launch while the desktop starts.
 
-# Raw hard-disk-style drive
-qemu-system-i386 -drive file=dist/threados.img,format=raw -m 64M
-```
+## Keyboard shortcuts
 
----
+| Keys | Action |
+|:--|:--|
+| `Alt+Space` | Open or close the app launcher |
+| `Alt+Tab` | Switch to the next open window (restores it if minimized) |
+| `Esc` | Close the launcher, Riff's menu, the widgets drawer, or an open dialog |
+| `Tab` | Move focus. Every button, field, and window control is reachable. |
+| `Enter` / `Space` | Activate a focused button; on Riff, toggle the quick menu |
+| `↑` / `↓` / `Home` / `End` | Move through launcher results |
+| `←` / `→` / `Home` / `End` | Move between Workspace tabs when a tab has focus |
+| `Ctrl+S` / `Cmd+S` | Save in Files preview or Notes while that window is active |
+| Calculator keys | Digits, operators, `Enter`, `Backspace`, `Esc`, `%`, `.` while Calculator is active |
+| Double-click title bar | Maximize or restore a window |
 
-## 10. Debugging with GDB
+## Saving, closing, and restarting
 
-ThreadOS preserves debug symbols in `dist/kernel.elf`. To single-step the kernel:
+- Notes, Files, quick note, and Settings save to the local service as you work. Notes and Files send their pending text when the window closes.
+- The quick note saves about 0.65 seconds after typing stops, when the field loses focus, and on page close.
+- Quitting Electron stops the local service. Starting again reads the same folders.
+- **Power menu:** in the Thread OS system session, open the launcher and use the Power button for **Restart** and **Shut down**. You get a confirmation dialog first. The menu is hidden in the desktop app and web preview because those sessions should not reboot your computer.
 
-```bash
-# Terminal 1: start QEMU waiting for GDB
-qemu-system-i386 -fda dist/threados.img -m 64M -s -S -serial mon:stdio
+## If something goes wrong
 
-# Terminal 2: attach GDB
-gdb dist/kernel.elf
-(gdb) target remote localhost:1234
-(gdb) break kernel_main
-(gdb) continue
-```
-
----
-
-## 11. Troubleshooting
-
-| Symptom | Cause & Fix |
-|---|---|
-| `Boot failed: could not read the boot disk` in QEMU | Ensure you passed `-fda dist/threados.img` or `-cdrom dist/threados.iso` |
-| Image says `No bootable device` | Rebuild images with `make clean && make`; verify file sizes with `ls -la dist/` |
-| Nothing prints in terminal | Run `make run` for GUI mode, or add `-serial mon:stdio` for serial |
-| Keystrokes echoed twice in serial mode | Normal: input is printed both by the shell echo and by serial loopback in some terminal emulators |
-| Build error `i686-linux-gnu-gcc: command not found` | Install the cross-compiler: `sudo apt-get install gcc-i686-linux-gnu` |
-
----
-
-## 12. THREAD Desktop v1.4 — macOS-inspired workspace
-
-The kernel now boots directly into a VGA dashboard inspired by the supplied `thread-desktop-v2.html` interface. Because the native OS does not contain a browser or JavaScript runtime, the desktop is implemented as a real kernel-rendered text UI backed by VGA memory and live kernel telemetry.
-
-The dashboard now boots into a compact macOS-inspired workspace with a top menu bar, Finder-like sidebar, native window controls, live system cards, a centered dock, and a shell prompt. It is still implemented entirely by the kernel in VGA memory. The following commands open working views:
-
-```text
-ThreadOS> desktop     # macOS-inspired workspace dashboard
-ThreadOS> home        # same workspace via home alias
-ThreadOS> apps        # app launcher
-ThreadOS> files       # Files view
-ThreadOS> monitor     # live scheduler + memory telemetry
-ThreadOS> status      # subsystem health center
-ThreadOS> open files  # app-style launcher alias
-ThreadOS> open settings # system controls
-ThreadOS> color       # switch the active desktop theme
-ThreadOS> settings    # open system controls and theme selector
-ThreadOS> theme next  # cycle theme and redraw the dashboard
-```
-
-`monitor` reports the real PIT tick count, uptime, heap size/free memory, active threads, per-thread runtime, and context-switch totals. `files` is currently a kernel-provided workspace view; the filesystem driver and persistent disk-backed user files remain part of the next roadmap tier. `apps` exposes the real terminal, Files, Monitor, benchmark, Settings, and About surfaces available in this native build.
-
-The view tests are included in `scripts/test.sh`; all 24 boot, desktop, settings, theme, scheduler, concurrency, memory, and shutdown checks pass in QEMU. The new dashboard is captured in `docs/screenshot_desktop_macos.png`.
-
-
-### v1.4 screenshot gallery
-
-The repository includes fresh QEMU VGA captures for the native workspace, Finder-style Files view, Launchpad-style Apps view, live Monitor, and Settings: `screenshot_workspace_macos.png`, `screenshot_finder_macos.png`, `screenshot_launchpad_macos.png`, `screenshot_monitor_macos.png`, and `screenshot_settings_macos.png`.
-
-
-## 13. Real-data performance dashboard
-
-Run `dashboard` or `performance` to open the live native dashboard. It samples the kernel’s PIT timer, thread runtime counters, active thread count, heap usage, and uptime. The scheduler graph is a continuously refreshed runtime waveform rather than an audio-style visualization. Press any key to return to the shell.
-
-The current kernel does not yet include PCI/GPU telemetry, ACPI thermal zones, a disk driver, a network stack, battery reporting, a compositor, a mouse driver, or a framebuffer. Those dashboard fields are explicitly labeled `unavailable` or `not exposed`; THREAD OS never invents hardware values.
+- **Boot error screen:** if the local service does not answer, the boot screen shows "Thread OS could not start" with the reason and a **Try again** button. Check that the Electron app or `npm start` is still running.
+- **App fails to open:** the window shows an error card with a suggestion to close and retry.
+- **Files or Notes fail to save:** a toast explains why, and the editor shows **Not saved**. Your text stays in the field so you can copy it or retry.
+- **Live system readings stop:** a toast appears if two polls in a row fail.
+- **Live image recovery:** press `Ctrl+Alt+F2`, then use `journalctl -u threados-session -b`, `journalctl -t threados -b`, and `cat /var/log/threados-xorg.log`. See [INSTALL.md](../INSTALL.md#5-first-boot).
+- **Reset everything:** close Thread OS and delete the data folders listed in [INSTALL.md](../INSTALL.md#data-backup-and-reset).

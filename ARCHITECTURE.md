@@ -1,117 +1,206 @@
 # ARCHITECTURE.md
 
-## THREAD OS architecture
+Thread OS is built in layers. Each layer has one job, and the layers talk through small, clear interfaces.
 
-> This document describes the **system-level vision** (the planned Linux-based desktop tier).
-> For the **implemented native bare-metal kernel internals** (bootloader, GDT/IDT, scheduler, context switch, heap, shell), see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+```text
+┌─────────────────────────────────────────────────────────────────────┐
+│ OS layer (os/, Debian 12 live image — recipe, not yet boot-tested)  │
+│  live-boot → systemd → threados-session.service → Xorg on tty1     │
+│  optional ext4 volume labeled THREADOS-DATA → /var/lib/threados     │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │ starts
+┌───────────────────────────────▼─────────────────────────────────────┐
+│ Electron wrapper (electron/main.cjs, electron/preload.cjs)         │
+│  • starts the local service on 127.0.0.1:<random port>              │
+│  • frameless BrowserWindow → http://127.0.0.1:<port>/               │
+│  • IPC: open-external, power, open-url (popup routing)              │
+│  • locked-down <webview> for the Browser app                        │
+└───────────────┬───────────────────────────────┬─────────────────────┘
+                │ loads desktop                 │ same-origin fetch
+┌───────────────▼─────────────────┐   ┌─────────▼─────────────────────┐
+│ Desktop UI (desktop/)           │   │ Local service (server/)       │
+│  index.html + css/ + js/        │──▶│  http server + JSON API       │
+│  window manager, apps, Riff,    │   │  store.js  files.js system.js │
+│  hub, launcher, charts          │◀──│  no npm dependencies          │
+└─────────────────────────────────┘   └─────────┬─────────────────────┘
+                                                │ reads/writes
+                                      ┌─────────▼─────────────────────┐
+                                      │ Data folder + Files folder    │
+                                      │ JSON files, user files/folders│
+                                      └───────────────────────────────┘
+```
 
-## Goals
+## 1. Why this foundation
 
-The first release prioritizes:
+A desktop operating system needs a mature kernel, display stack, network stack, and browser engine. Building those from scratch would take years and would not produce a dependable daily system. Thread OS therefore uses:
 
-- a real bootable ISO,
-- a credible Linux-based x86_64 foundation,
-- a custom THREAD desktop layer,
-- a desktop installer with disk safety checks,
-- a reproducible build and testing flow,
-- transparent documentation of hardware support and limits.
+- **Debian Linux** as the OS foundation: kernel, Xorg, systemd, NetworkManager, firmware, and drivers.
+- **Electron (Chromium)** as both the desktop renderer and the embedded browser engine. One Chromium build runs the shell and the Browser `<webview>`, so there is no second engine to ship or patch.
+- **A small local Node service** with no third-party packages for data and system readings. It runs inside Electron, and it can also run alone for browser preview and tests.
 
-## Architecture stack
+The result is a distinctive Thread OS experience on top of a reliable base. The project does not pretend its own kernel can run this desktop. The earlier text-mode i686 kernel is kept only as legacy history (see the end of this file).
 
-### 1. Boot Layer
+## 2. Local service (`server/`)
 
-- BIOS support via GRUB
-- UEFI support via GRUB EFI mode
-- boot menu with safe recovery entries
-- USB boot support
-- SSD/HDD install support
+`server/index.js` exports `createThreadServer({ dataDir, filesDir })` and starts a local HTTP server. When run directly (`npm start`), it listens on `PORT` (default 3000) and `HOST` (default `0.0.0.0`). Electron always calls `listen({ port: 0, host: '127.0.0.1' })`, which picks a free loopback port that no other machine can reach.
 
-### 2. Kernel Layer
+### Modules
 
-The first release uses a Linux kernel foundation. This is intentionally clear and honest. The custom THREAD layer is built above the Linux kernel rather than pretending to be an independent kernel at release 1.0.
+| File | Role |
+|:--|:--|
+| `server/index.js` | Routing, static files, request limits, error mapping, CSP header, server lifecycle |
+| `server/store.js` | Preferences, notes, recent items, activity, projects, workspace summary |
+| `server/files.js` | Sandboxed file service: list, read, write, mkdir, create file, rename, delete, count |
+| `server/system.js` | CPU delta sampler, memory, network interfaces, default route, host facts |
+| `server/errors.js` | `HttpError` with status codes |
 
-### 3. System Services Layer
+### API
 
-- init and session management
-- login and account handling
-- workspace persistence
-- device manager and mount tracking
-- system logging and diagnostics
-- update and recovery services
+Every API request and response uses JSON. Errors are `{ "error": "message" }` with the right HTTP status.
 
-### 4. Desktop Environment Layer
+| Method | Route | Purpose |
+|:--|:--|:--|
+| GET | `/api/health` | Service name, version, uptime |
+| GET | `/api/system` | Live CPU, memory, network, OS facts, storage paths |
+| GET, PATCH | `/api/preferences` | Read or save preferences (validated field by field) |
+| GET, POST | `/api/notes` | List or create notes |
+| PUT, DELETE | `/api/notes/:id` | Update or delete a note |
+| GET, DELETE | `/api/files?path=` | List a folder or delete a file/folder |
+| GET, PUT | `/api/files/content` | Read text file or save text content |
+| POST | `/api/files/folder` | Create a folder |
+| POST | `/api/files/file` | Create a text file |
+| POST | `/api/files/rename` | Rename a file or folder |
+| GET | `/api/workspace` | Projects, recent, activity, and counts |
+| POST | `/api/projects` | Create a project and its real folder with starter files |
+| DELETE | `/api/projects/:id` | Delete a project and its folder |
+| POST, DELETE | `/api/recent` | Add a recent item or clear the list |
+| DELETE | `/api/activity` | Clear activity history |
 
-The THREAD desktop environment provides:
+File operations record activity entries, so the Workspace Activity tab shows real note, file, and project changes.
 
-- taskbar
-- app launcher
-- desktop icons
-- notifications
-- quick settings
-- file manager
-- application windows
-- workspace restore prompts
-- system settings and power menu
+### Validation and limits
 
-### 5. Application Layer
+- Request bodies are JSON objects and are limited to 1 MB.
+- Names reject `/ \ : * ? " < > |`, control characters, leading/trailing issues, and `.`/`..`.
+- Text files are limited to 256 KB; notes to 200,000 characters; the quick note to 4,000.
+- Preferences are validated against fixed lists: wallpapers, accents, known app IDs. Riff's position is clamped.
+- Project names are trimmed, stripped of control characters, and rejected if empty, longer than 40 characters, or containing reserved filename characters. The UI input also uses `maxlength="40"`.
 
-- THREAD Files
-- THREAD Settings
-- THREAD Terminal
-- THREAD Browser
-- THREAD Store
-- THREAD Notes
-- THREAD Monitor
-- THREAD Network
-- THREAD Security
-- THREAD Update Center
-- THREAD Recovery
-- THREAD Workspace
+### File sandbox
 
-### 6. Filesystem Layer
+`files.js` resolves every path under the real path of the Files folder:
 
-Recommended first-release layout:
+1. Backslashes become `/`; leading and trailing slashes are removed.
+2. Any `.` or `..` segment is rejected.
+3. The resolved absolute path must stay inside the Files root.
+4. Existing paths are resolved with `realpath`; a symlink that points outside the root is rejected.
+5. Symbolic links are skipped in folder lists and cannot be deleted through the API.
 
-- EFI: FAT32
-- root: ext4 or Btrfs
-- optional swap partition
-- optional data partition for user files
+The Files root itself cannot be renamed or deleted.
 
-### 7. Security Layer
+### Storage format
 
-- account-based access control
-- permissions model using standard Unix semantics
-- firewall integration
-- update verification when implemented
-- safe installer warnings and confirmations
-- clear recovery and diagnostics workflows
+- `preferences.json` — one object: wallpaper, accent, animations, pinnedApps, quickNote, raccoon `{ enabled, x, y }`.
+- `notes.json` — array of `{ id, title, body, createdAt, updatedAt }`.
+- `projects.json` — array of `{ id, name, type, description, folder, createdAt, updatedAt }`. A seeded `Welcome` project exists on first run.
+- `recent.json` — up to 10 items, de-duplicated by app + path/note ID/title.
+- `activity.json` — up to 40 items; identical file/note events within 45 seconds are merged.
+- Files folder — initial `Welcome.md`, `Projects/Welcome/README.md`, and `Documents`, `Downloads`, `Pictures` folders.
 
-### 8. Hardware Support Layer
+Writes use a temporary file plus rename for JSON, so a crash does not leave half-written JSON. If a JSON file is corrupt, the service logs the problem and falls back to defaults.
 
-Supported hardware classes include:
+### Live system readings
 
-- Intel and AMD x86_64 CPUs
-- common Intel/AMD GPUs
-- USB keyboards and mice
-- SSD/HDD/NVMe storage
-- Ethernet and Wi-Fi devices
-- audio devices and touchpads where supported by the Linux stack
+`system.js` samples CPU times from `os.cpus()` and compares with the previous sample to get real usage per core and overall. Memory comes from `os.totalmem()` and `os.freemem()`. Network interfaces come from `os.networkInterfaces()`, and the default route is read from `/proc/net/route`. No readings are simulated. The first sample has no previous CPU baseline and reports 0.
 
-Unsupported hardware must be shown clearly rather than claimed as working.
+## 3. Desktop UI (`desktop/`)
 
-## Release direction
+The UI has no framework, bundler, or build step. `desktop/index.html` loads CSS files and ES modules directly. The service serves them with a strict CSP.
 
-THREAD OS 1.0 is a credible first release focused on:
+### Boot and state
 
-- real bootability,
-- real installability,
-- custom desktop identity,
-- practical driver support from upstream Linux stacks,
-- repeatable build and validation.
+`js/main.js` owns the shared state:
 
-## Future roadmap
+- `preferences` (saved through the API and broadcast to listeners),
+- the live system sample and the last 48 CPU values,
+- app launching, recent recording, and workspace refresh,
+- the clock, quick note autosave, and light polling every two seconds.
 
-- deeper kernel customization where feasible,
-- richer driver support,
-- expanded workspace persistence and recovery,
-- expanded user-facing system apps.
+Boot shows the inline boot screen, fetches health and preferences, applies wallpaper/accent/motion before showing the desktop, then mounts the WindowManager, hub, mascot, and launcher. A failed service call shows a clear boot error with a Try again button.
+
+### Window manager
+
+`js/window-manager.js` keeps one window per app. It handles:
+
+- default geometry clamped to the viewport above the taskbar,
+- focus and z-order with active/inactive classes,
+- drag from the title bar (also pulls a maximized window back to its old size),
+- resize from edges and corners with minimum sizes,
+- maximize/restore, minimize with animation, and close with cleanup,
+- `Alt+Tab` focus cycling and viewport resize handling.
+
+Each app module exports `mount(root, ctx, host)` and returns an optional cleanup function. `ctx` gives apps `updatePreferences`, `openApp`, `recordRecent`, system state, network label, and preference/system listeners. `host` gives `setTitle`, `close`, and `focus`. If an app throws while mounting, the window manager shows an in-window error card instead of breaking the desktop.
+
+### Apps
+
+| Module | Notes |
+|:--|:--|
+| `js/apps/browser.js` | Start page, Google search, quick links, address bar, history buttons. Electron: creates one `<webview>` and listens for navigation events. Web preview: uses `window.open` and explains the difference. |
+| `js/apps/files.js` | Places sidebar, breadcrumbs, filter, list, details/editor preview. Text save updates the list and records recent. |
+| `js/apps/notes.js` | Sidebar with search, list, and an autosaving editor (650 ms debounce). The saved-in-memory note is only replaced after the server confirms a write, so typing during a request cannot mark unsaved text as saved. |
+| `js/apps/settings.js` | Appearance, Riff, Taskbar, and System tabs. Controls call `ctx.updatePreferences`; the server is the source of truth. |
+| `js/apps/calculator.js` | Immediate-execution calculator with 14-digit input guard, grouped display, keyboard support when its window is active. |
+| `js/apps/monitor.js` | Cards, per-core bars, facts, and a 48-sample CPU graph. |
+
+`js/hub.js` renders Workspace (projects, recent, activity), creates and deletes projects, opens files/folders/notes/uploads from recent items, and refreshes periodically. `js/launcher.js` handles search, arrow-key selection, and the guarded power menu. `js/charts.js` draws SVG graphs using inline CSS variables so accent changes update them at once.
+
+### Riff the raccoon
+
+`js/mascot.js` positions Riff by percentage of the viewport. Clicking opens a quick menu placed above or below Riff and kept inside the viewport. Dragging moves Riff within limits and saves `{ x, y }` to preferences. Riff is hidden by `raccoon.enabled` and can be toggled from Settings or the rail. The artwork is inline SVG in `desktop/index.html` with separate float, tail, and blink animations; `prefers-reduced-motion` and the "Desktop animations" setting stop motion. Riff's layer sits above app windows and below the launcher, quick menu, taskbar, and toasts.
+
+### Styling
+
+- `tokens.css` — palette, spacing, radii, fonts, shadows, accent variables.
+- `base.css` — reset, typography, buttons, inputs, switches, focus rings.
+- `shell.css` — wallpaper, rail, Workspace hub, side widgets, launcher, taskbar, toasts.
+- `windows.css` — window frame, title bar, controls, resize handles, animations.
+- `apps.css` — app layouts.
+- `mascot.css` — Riff and quick menu.
+- `responsive.css` — breakpoints at 1240, 1100, 920, 740, and 480 px, plus short-screen rules. Below 920 px the side widgets become a drawer. Below 740 px the rail moves above the taskbar.
+
+Fonts (Inter and Space Grotesk) are bundled locally, so Thread OS does not fetch fonts from the network.
+
+## 4. Electron wrapper and security
+
+`electron/main.cjs` is CommonJS because Electron's entry points are CommonJS; the package itself is an ES module project for the server and tests.
+
+- `app.requestSingleInstanceLock()` prevents two desktops from opening at once.
+- The local service is started in-process with a random loopback port.
+- The window is frameless, 1440×900 by default, with kiosk and fullscreen enabled in the live image.
+- Main window navigation is restricted to its own local URL. `window.open` from the shell is denied; HTTP(S) links go to `shell.openExternal`.
+- `will-attach-webview` strips preload, Node integration, and the sandbox from guest settings; only `http:`/`https:`/`about:blank` sources are accepted.
+- `did-attach-webview` installs a window-open handler that sends HTTP(S) pop-up targets to the shell as `threados:open-url`. `browser.js` navigates the same webview, so a single Browser window handles pop-ups. This is covered by `npm run test:electron`.
+- The webview partition `persist:threados-browser` gets a user agent without Electron or app tokens. Permission requests from web pages (camera, microphone, geolocation, notifications) are denied.
+- `preload.cjs` exposes a small bridge through `contextBridge`. Power actions only work when `THREADOS_ALLOW_POWER=1` is set before Electron starts. `openExternal` returns a clear error result when no system browser exists.
+- In the live image, `THREADOS_USER_DATA_DIR` points Electron's user data at the persistent data volume.
+
+**Known security limit:** the live image runs the whole kiosk session as root with `--no-sandbox`. This suits a single-user live desktop, not a multi-user or hostile environment.
+
+## 5. OS layer (`os/`)
+
+`os/build-iso.sh` chooses Docker or native root and calls `os/build-iso-inner.sh`, which:
+
+1. Runs `lb config` for Debian bookworm amd64, `iso-hybrid`, bootloaders `syslinux,grub-efi`, systemd, `live-boot`, kernel flavour `amd64`, archive areas `main contrib non-free-firmware`.
+2. Adds `package-lists/threados.list.chroot` for the running system and `threados-build.list.binary` for bootloader/build tools that should not stay in the live root filesystem.
+3. Copies `os/rootfs/` plus the app (`desktop/`, `server/`, `electron/`, `package.json`) and Electron runtime into `/opt/threados` in the image.
+4. Runs `lb build`, copies the resulting hybrid ISO to `dist/threados.iso`, and writes its SHA-256.
+
+At boot, `threados-session.service` conflicts with `getty@tty1` and runs `/usr/local/bin/threados-session` on tty1. That script waits up to 10 seconds for a `THREADOS-DATA` volume, mounts it at `/var/lib/threados` if found, exports data paths plus `THREADOS_KIOSK=1`, `THREADOS_ALLOW_POWER=1`, and `THREADOS_DISABLE_GPU=1`, then `exec`s `xinit` with `/usr/local/lib/threados/threados-client`. That client starts Electron with `--no-sandbox --disable-gpu --disable-dev-shm-usage`. Xorg only listens on the local display (`-nolisten tcp`).
+
+`os/run-qemu.sh` creates the ext4 data image with label `THREADOS-DATA` if it is missing and boots the ISO with KVM when available, otherwise TCG software emulation.
+
+This layer was **not built or booted** in the authoring environment. See [os/README.md](os/README.md) for the exact status and limits.
+
+## 6. Legacy v1.5 kernel
+
+Earlier work in this repository produced a 32-bit text-mode kernel (`kernel/`, `boot/`, `bootloader/`, `scripts/`, `iso/`, `Makefile`) with its own bootloader, scheduler, shell, and VGA interface. It had no graphics stack, network stack, or browser engine, so it could not support the Thread OS desktop vision. It is left untouched as history and is not part of the current build. Old documents under `docs/` (such as `docs/ARCHITECTURE.md` and `docs/screenshot_*.png`) and old translated READMEs describe that kernel.

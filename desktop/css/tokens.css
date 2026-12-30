@@ -1,0 +1,117 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/assets/fonts/SpaceGrotesk.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --bg-0: #050710;
+  --bg-1: #080b17;
+  --bg-2: #0c1020;
+  --surface-1: rgba(13, 18, 35, 0.9);
+  --surface-2: rgba(18, 24, 46, 0.86);
+  --surface-3: rgba(26, 34, 62, 0.9);
+  --surface-solid: #101528;
+
+  --text: #edf2ff;
+  --text-2: #a8b3d1;
+  --text-3: #7481a3;
+
+  --border: rgba(137, 158, 255, 0.16);
+  --border-strong: rgba(148, 170, 255, 0.3);
+  --border-soft: rgba(255, 255, 255, 0.06);
+
+  --accent: #7cc8ff;
+  --accent-rgb: 124 200 255;
+  --accent-2: #a08cff;
+  --accent-ink: #061426;
+
+  --green: #5fe3ad;
+  --green-rgb: 95 227 173;
+  --amber: #f6c56d;
+  --amber-rgb: 246 197 109;
+  --red: #ff8395;
+  --red-rgb: 255 131 149;
+  --violet: #b09cff;
+  --violet-rgb: 176 156 255;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-xs: 10px;
+
+  --shadow-panel: 0 28px 70px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-window: 0 32px 88px rgba(0, 0, 0, 0.58), 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-float: 0 22px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --edge: 16px;
+  --gap: 16px;
+  --rail-w: 64px;
+  --side-w: 318px;
+  --taskbar-h: 66px;
+  --pet-zone: clamp(124px, 17vh, 158px);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.5, 1);
+}
+
+body[data-accent='violet'] {
+  --accent: #b4a1ff;
+  --accent-rgb: 180 161 255;
+  --accent-2: #7cc8ff;
+  --accent-ink: #110a2b;
+}
+body[data-accent='mint'] {
+  --accent: #74e6c0;
+  --accent-rgb: 116 230 192;
+  --accent-2: #7aa8ff;
+  --accent-ink: #041a15;
+}
+body[data-accent='rose'] {
+  --accent: #ff9ab8;
+  --accent-rgb: 255 154 184;
+  --accent-2: #ab9bff;
+  --accent-ink: #270a15;
+}
+
+body[data-wallpaper='aurora'] .wallpaper {
+  background:
+    radial-gradient(ellipse 62% 58% at 12% 4%, rgba(74, 92, 255, 0.25), transparent 62%),
+    radial-gradient(ellipse 52% 55% at 92% 8%, rgba(62, 166, 255, 0.17), transparent 64%),
+    radial-gradient(ellipse 70% 58% at 58% 108%, rgba(132, 74, 232, 0.17), transparent 62%),
+    linear-gradient(180deg, #070a16 0%, #050710 58%, #04060d 100%);
+}
+body[data-wallpaper='midnight'] .wallpaper {
+  background:
+    radial-gradient(ellipse 75% 62% at 50% -8%, rgba(60, 110, 255, 0.24), transparent 64%),
+    radial-gradient(ellipse 48% 45% at 8% 92%, rgba(43, 101, 190, 0.13), transparent 66%),
+    radial-gradient(ellipse 40% 40% at 98% 78%, rgba(90, 72, 190, 0.11), transparent 64%),
+    linear-gradient(180deg, #060a19 0%, #050813 65%, #03050c 100%);
+}
+body[data-wallpaper='nebula'] .wallpaper {
+  background:
+    radial-gradient(ellipse 55% 55% at 84% 2%, rgba(154, 88, 255, 0.24), transparent 62%),
+    radial-gradient(ellipse 48% 52% at 8% 24%, rgba(60, 144, 255, 0.18), transparent 64%),
+    radial-gradient(ellipse 60% 48% at 46% 106%, rgba(210, 95, 190, 0.1), transparent 62%),
+    linear-gradient(180deg, #0a0717 0%, #060711 60%, #04050c 100%);
+}
+body[data-wallpaper='graphite'] .wallpaper {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(116, 134, 188, 0.14), transparent 64%),
+    radial-gradient(ellipse 50% 50% at 96% 96%, rgba(86, 98, 148, 0.1), transparent 62%),
+    linear-gradient(180deg, #0b0e18 0%, #070911 60%, #04060c 100%);
+}

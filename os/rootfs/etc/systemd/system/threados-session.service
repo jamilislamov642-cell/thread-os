@@ -1,0 +1,20 @@
+[Unit]
+Description=Thread OS desktop session
+Documentation=file:///opt/threados/README.md
+After=systemd-user-sessions.service systemd-udev-settle.service network.target
+Wants=network.target
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+Environment=HOME=/root
+ExecStart=/usr/local/bin/threados-session
+Restart=always
+RestartSec=2
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

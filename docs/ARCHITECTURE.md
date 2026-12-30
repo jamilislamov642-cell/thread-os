@@ -1,3 +1,5 @@
+> **Legacy notice:** this file describes the earlier v1.5 text-mode kernel, not the current Thread OS desktop. See [README.md](../README.md) for the current project.
+
 # ThreadOS Architecture
 
 ## Overview

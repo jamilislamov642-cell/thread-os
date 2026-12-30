@@ -14,3 +14,6 @@ workspace/
 dist/
 *.bin
 *.elf
+node_modules/
+tools/
+.DS_Store

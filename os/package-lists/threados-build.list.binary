@@ -1,0 +1,12 @@
+# Build and bootloader tools used only while live-build creates the ISO.
+# They are installed into the build chroot after the live root filesystem is
+# packed and are not part of the running Thread OS system.
+xorriso
+mtools
+dosfstools
+isolinux
+syslinux-common
+librsvg2-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed

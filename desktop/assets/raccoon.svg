@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="raccoon-svg" viewBox="0 0 132 148" role="img" aria-label="Riff the raccoon">
+        <defs>
+          <linearGradient id="rfur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8D98B4"/><stop offset="0.55" stop-color="#626D89"/><stop offset="1" stop-color="#3C4560"/>
+          </linearGradient>
+          <linearGradient id="rhead" x1="20" y1="24" x2="108" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#AAB5CF"/><stop offset="0.5" stop-color="#7A86A3"/><stop offset="1" stop-color="#56617D"/>
+          </linearGradient>
+          <linearGradient id="rmask" x1="26" y1="48" x2="104" y2="84" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#111728"/><stop offset="0.5" stop-color="#1B2339"/><stop offset="1" stop-color="#0F1424"/>
+          </linearGradient>
+          <linearGradient id="rbelly" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C9D2E6"/><stop offset="1" stop-color="#8F9AB4"/>
+          </linearGradient>
+          <linearGradient id="rtail" x1="84" y1="78" x2="128" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#7F8BA8"/><stop offset="0.55" stop-color="#66718D"/><stop offset="1" stop-color="#3A4260"/>
+          </linearGradient>
+          <radialGradient id="rglow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#7CC8FF" stop-opacity="0.55"/><stop offset="1" stop-color="#7CC8FF" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="rsoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2"/>
+          </filter>
+        </defs>
+
+        <ellipse cx="66" cy="139" rx="36" ry="6.5" fill="url(#rglow)"/>
+        <ellipse cx="66" cy="140" rx="24" ry="3.6" fill="#030612" opacity="0.55"/>
+
+        <g class="raccoon-float">
+          <g class="raccoon-tail">
+            <path d="M84 110 C 104 122, 129 110, 126 88 C 124 70, 106 66, 100 80 C 96 90, 103 99, 113 96" fill="none" stroke="url(#rtail)" stroke-width="17" stroke-linecap="round"/>
+            <path d="M84 110 C 104 122, 129 110, 126 88 C 124 70, 106 66, 100 80 C 96 90, 103 99, 113 96" fill="none" stroke="#1A2136" stroke-width="17" stroke-linecap="round" stroke-dasharray="4 13" stroke-dashoffset="-7" opacity="0.85"/>
+            <path d="M84 110 C 104 122, 129 110, 126 88 C 124 70, 106 66, 100 80 C 96 90, 103 99, 113 96" fill="none" stroke="#C7D3EA" stroke-width="2" stroke-linecap="round" opacity="0.22" transform="translate(-2 -3)"/>
+          </g>
+
+          <g class="raccoon-body">
+            <ellipse cx="45" cy="108" rx="6.5" ry="11" fill="#4A5470" transform="rotate(16 45 108)"/>
+            <ellipse cx="87" cy="108" rx="6.5" ry="11" fill="#4A5470" transform="rotate(-16 87 108)"/>
+            <path d="M45 89 C37 99 36 117 46 126 C55 134 78 134 87 126 C97 117 95 99 87 89 Z" fill="url(#rfur)"/>
+            <path d="M56 99 C48 108 50 122 60 127 C65 129.5 68 129.5 73 127 C83 122 85 108 77 99 Z" fill="url(#rbelly)" opacity="0.96"/>
+            <ellipse cx="44" cy="115" rx="5.2" ry="6" fill="#D4DCEC" opacity="0.9"/>
+            <ellipse cx="88" cy="115" rx="5.2" ry="6" fill="#D4DCEC" opacity="0.9"/>
+            <path d="M51 92 C59 98 73 98 81 92" fill="none" stroke="#65CFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+            <circle cx="66" cy="103" r="4.2" fill="#79D5FF" stroke="#0F1628" stroke-width="1.4"/>
+            <circle cx="64.8" cy="101.7" r="1.15" fill="#FFFFFF" opacity="0.85"/>
+          </g>
+
+          <g class="raccoon-head">
+            <path d="M32 51 C21 43 15 28 20 18 C32 18 46 27 50 39 Z" fill="url(#rfur)"/>
+            <path d="M28 40 C22 34 21 28 22 24 C28 25 36 29 40 35 Z" fill="#B7C2DA" opacity="0.72"/>
+            <path d="M100 51 C111 43 117 28 112 18 C100 18 86 27 82 39 Z" fill="url(#rfur)"/>
+            <path d="M104 40 C110 34 111 28 110 24 C104 25 96 29 92 35 Z" fill="#B7C2DA" opacity="0.72"/>
+            <path d="M24 62 l-7 3 6 5 -4 6 7 1 Z" fill="#56617D"/>
+            <path d="M108 62 l7 3 -6 5 4 6 -7 1 Z" fill="#4B5672"/>
+            <path d="M66 26 C87 26 108 38 110 61 C112 82 94 96 66 96 C38 96 20 82 22 61 C24 38 45 26 66 26 Z" fill="url(#rhead)"/>
+            <path d="M27 59 C31 48 45 44 56 50 C61 52.5 64 57 66 61 C68 57 71 52.5 76 50 C87 44 101 48 105 59 C108 72 97 82 84 82 C76 82 70 78 66 73 C62 78 56 82 48 82 C35 82 24 72 27 59 Z" fill="url(#rmask)"/>
+            <path d="M31 55 C37 48 47 47 55 51" fill="none" stroke="#8FA4D9" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+            <path d="M101 55 C95 48 85 47 77 51" fill="none" stroke="#8FA4D9" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+            <g class="raccoon-eyes">
+              <ellipse cx="48" cy="64" rx="8.4" ry="7.8" fill="#F5F8FF"/>
+              <circle cx="49.6" cy="64.4" r="4.5" fill="#0A1020"/>
+              <circle cx="51.2" cy="62.6" r="1.55" fill="#FFFFFF"/>
+              <ellipse cx="84" cy="64" rx="8.4" ry="7.8" fill="#F5F8FF"/>
+              <circle cx="82.4" cy="64.4" r="4.5" fill="#0A1020"/>
+              <circle cx="84" cy="62.6" r="1.55" fill="#FFFFFF"/>
+            </g>
+            <path d="M51 77 C56 72 76 72 81 77 C85 86 77 93.5 66 93.5 C55 93.5 47 86 51 77 Z" fill="#DCE4F2"/>
+            <path d="M54 93 C58 96 62 97 66 97 C70 97 74 96 78 93" fill="none" stroke="#B8C3D9" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <path d="M61 79 C63 77 69 77 71 79 C71 82 68.4 84.6 66 85.2 C63.6 84.6 61 82 61 79 Z" fill="#111726"/>
+            <ellipse cx="64.2" cy="79" rx="1.9" ry="0.8" fill="#7F8BA8" opacity="0.75"/>
+            <path d="M66 85.2 C66 88.3 62.4 90 59.2 88.4 M66 85.2 C66 88.3 69.6 90 72.8 88.4" fill="none" stroke="#4C5670" stroke-width="1.7" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>

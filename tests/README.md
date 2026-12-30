@@ -1,19 +1,68 @@
-# THREAD OS test notes
+# Thread OS tests
 
-This directory contains validation and smoke-test guidance for the project.
+Three test entry points cover the local service, the desktop UI, and the Electron wrapper.
 
-## Included checks
+| Command | File | Needs | Covers |
+|:--|:--|:--|:--|
+| `npm test` | `tests/api.test.mjs` | Node.js | API, preferences, notes, files sandbox, projects, recent/activity, live system data, restart persistence |
+| `npm run test:ui` | `tests/ui.test.mjs` | Node.js, Playwright Chromium | Real desktop in headless Chromium at 1440×900; writes screenshots |
+| `npm run test:electron` | `tests/electron.test.mjs` | Electron, a display or Xvfb | Preload bridge, renderer isolation, webview, user agent, pop-up routing |
 
-- ISO build script exists
-- validation script exists
-- QEMU test script exists
-- USB creation script warns before overwrite
-- GRUB config is present
+Setup:
 
-## Planned tests
+```bash
+npm ci
+npx playwright install chromium
+npm test
+npm run test:ui
+npm run test:electron
+```
 
-- BIOS boot smoke test
-- UEFI boot smoke test
-- installer flow validation
-- filesystem integrity verification
-- workspace restore usability test
+## How the tests isolate data
+
+- `tests/api.test.mjs` creates a temporary `data` and `files` folder for one server instance, plus a separate pair of folders for the restart-persistence test. Nothing touches your real Thread OS data.
+- `tests/ui.test.mjs` starts `server/index.js` as a child process on a random free port with temporary folders, launches its own Chromium, and removes the folders at the end. It replaces `window.open` with a recorder so the Browser wiring test needs no internet or pop-up permission.
+- `tests/electron.test.mjs` starts Electron with temporary data, files, and user-data folders. The Browser webview loads the local `/api/health` endpoint, so the test works offline. The pop-up routing test opens the same local endpoint with a query string from inside the guest.
+
+If `tools/lib/libnss3.so` exists in the repository, the UI and Electron tests add the local `tools/` libraries and share folders to the environment. That folder was used only on the authoring sandbox and is ignored by git.
+
+## Electron test display
+
+On a normal desktop, `npm run test:electron` works directly. On a headless Linux machine:
+
+```bash
+Xvfb :98 -screen 0 1440x900x24 &
+DISPLAY=:98 npm run test:electron
+```
+
+Electron needs Xvfb, `xauth`, XKB data, and its usual GTK/NSS libraries. Without `DISPLAY` or `WAYLAND_DISPLAY`, the test prints a skip notice and exits 0.
+
+## Screenshots
+
+`npm run test:ui` writes current screenshots to `docs/screenshots/threados/`:
+
+- `desktop.png`
+- `notes.png`
+- `files.png`
+- `settings.png`
+- `monitor.png`
+- `raccoon.png`
+- `browser.png`
+- `workspace.png`
+
+`npm run test:electron` adds `electron.png` and `electron-browser.png`.
+
+Older `docs/screenshot_*.png` files belong to the legacy v1.5 kernel and are not produced by these tests.
+
+## What the tests do not cover
+
+- Building or booting `dist/threados.iso` (see `os/README.md`).
+- Real hardware, Wi-Fi, GPU acceleration, audio, or suspend.
+- Public internet Google searches in automated runs. A manual Electron run loaded `example.com` and `google.com`; in the authoring datacenter Google showed a cookie-consent page, and a manual headless Google search redirected to Google's anti-bot page.
+- Visual pixel comparison. Screenshots are saved for review; the layout was also checked at 1024×768 and 1280×720 by hand.
+
+## Notes for maintainers
+
+- Tests use `node:assert/strict` and `node:test` only; no extra test framework is installed.
+- `tests/ui.test.mjs` uses the window manager's real controls and real pointer events for drag and resize. If you change element IDs or `data-*` hooks in `desktop/`, update the selectors in the UI test.
+- The server test uses an in-memory process with real file writes. Keep using `createThreadServer({ dataDir, filesDir })` for tests rather than starting the default server.
