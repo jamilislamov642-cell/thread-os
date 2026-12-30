@@ -10,6 +10,7 @@
     "electron": "electron electron/main.cjs",
     "test": "node --test tests/api.test.mjs",
     "test:ui": "node tests/ui.test.mjs",
+    "screenshots": "node tests/screenshots.mjs",
     "test:electron": "node tests/electron.test.mjs",
     "build:iso": "bash os/build-iso.sh"
   },
