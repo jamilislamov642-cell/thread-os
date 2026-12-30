@@ -1,0 +1,133 @@
+/* ---------- Riff, the Thread OS desktop buddy ---------- */
+.raccoon {
+  position: absolute;
+  z-index: 60; /* Riff floats above app windows and below the launcher, quick menu, and taskbar. */
+  width: 112px;
+  height: 128px;
+  left: 88%;
+  top: 80%;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  outline: none;
+  border-radius: 34px;
+  transition: left 0.32s var(--ease-out), top 0.32s var(--ease-out), opacity 0.2s;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.48));
+}
+.raccoon:hover { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.52)) drop-shadow(0 0 22px rgb(var(--accent-rgb) / 0.16)); }
+.raccoon:focus-visible { outline: 2px solid rgb(var(--accent-rgb) / 0.7); outline-offset: 8px; }
+.raccoon.is-dragging { cursor: grabbing; transition: opacity 0.2s; filter: drop-shadow(0 26px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgb(var(--accent-rgb) / 0.22)); }
+.raccoon:active { cursor: grabbing; }
+
+.raccoon-aura {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 46%;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.17), transparent 66%);
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.raccoon:hover .raccoon-aura { opacity: 1.4; }
+.raccoon-svg { width: 100%; height: 100%; overflow: visible; transition: transform 0.25s var(--ease-spring); pointer-events: none; }
+.raccoon:hover .raccoon-svg { transform: translateY(-2px) scale(1.035); }
+.raccoon.is-dragging .raccoon-svg { transform: scale(1.05) rotate(-2deg); }
+
+.raccoon-float {
+  animation: raccoonFloat 5.6s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 66px 76px;
+}
+.raccoon-tail {
+  animation: raccoonTail 5.6s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 84px 110px;
+}
+.raccoon-eyes {
+  animation: raccoonBlink 5.2s infinite;
+  transform-box: view-box;
+  transform-origin: 66px 64px;
+}
+.raccoon.is-dragging .raccoon-float,
+.raccoon.is-dragging .raccoon-tail,
+.raccoon.is-dragging .raccoon-eyes { animation-play-state: paused; }
+
+@keyframes raccoonFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-7px) rotate(1.2deg); }
+}
+@keyframes raccoonTail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes raccoonBlink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  91%, 94% { transform: scaleY(0.08); }
+}
+
+body.pet-hidden .raccoon { display: none; }
+body.pet-hidden .pet-menu { display: none !important; }
+body.pet-hidden .rail-pet { color: var(--text-3); }
+
+/* ---------- Raccoon quick menu ---------- */
+.pet-menu {
+  position: absolute;
+  z-index: 90;
+  width: 272px;
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(160deg, rgba(23, 30, 58, 0.985), rgba(8, 12, 26, 0.99));
+  box-shadow: var(--shadow-float), 0 0 50px rgb(var(--accent-rgb) / 0.06);
+  transform-origin: bottom right;
+  animation: petMenuIn 0.25s var(--ease-spring);
+}
+@keyframes petMenuIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pet-menu-head { display: flex; align-items: center; gap: 9px; padding: 1px 3px 10px; }
+.pet-menu-head img { width: 34px; height: 36px; object-fit: contain; flex: 0 0 auto; filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.35)); }
+.pet-menu-head div { min-width: 0; flex: 1; }
+.pet-menu-head strong { display: block; font-size: 12.5px; font-weight: 650; letter-spacing: 0.01em; }
+.pet-menu-head span { display: block; font-size: 10px; color: var(--text-3); margin-top: 1px; }
+.pet-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pet-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.12s;
+}
+.pet-item .app-glyph { width: 28px; height: 28px; border-radius: 9px; }
+.pet-item .app-glyph > svg { width: 15px; height: 15px; }
+.pet-item .app-glyph[data-app='google'] > svg { width: 15px; height: 15px; }
+.pet-item:hover { background: rgb(var(--accent-rgb) / 0.09); border-color: rgb(var(--accent-rgb) / 0.22); color: var(--text); }
+.pet-item:active { transform: scale(0.97); }
+.pet-item.is-wide { grid-column: 1 / -1; }
+.pet-item.is-wide span:last-child { display: flex; flex-direction: column; gap: 1px; }
+.pet-item.is-wide small { font-size: 9.5px; font-weight: 400; color: var(--text-3); }
+.pet-menu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 9px 4px 1px;
+  border-top: 1px solid rgba(140, 160, 255, 0.11);
+  font-size: 10px;
+  color: var(--text-3);
+}

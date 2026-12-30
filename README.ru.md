@@ -1,3 +1,5 @@
+> **Legacy notice:** this file describes the earlier v1.5 text-mode kernel, not the current Thread OS desktop. See [README.md](README.md) for the current project.
+
 <div align="center">
   <img src="assets/thread-logo.svg" width="132" alt="Логотип THREAD OS" />
   <h1>THREAD OS</h1>

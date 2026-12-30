@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a14">
+  <meta name="color-scheme" content="dark">
+  <title>Thread OS</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <link rel="stylesheet" href="/css/windows.css">
+  <link rel="stylesheet" href="/css/apps.css">
+  <link rel="stylesheet" href="/css/mascot.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body data-wallpaper="aurora" data-accent="sky" class="booting">
+
+  <!-- Boot screen -->
+  <div id="boot" class="boot-screen" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <div class="boot-mark">
+        <img src="/assets/logo.svg" width="86" height="86" alt="">
+      </div>
+      <div class="boot-word">THREAD <span>OS</span></div>
+      <p class="boot-tag">Your space, in motion.</p>
+      <div class="boot-track" aria-hidden="true"><span class="boot-bar"></span></div>
+      <div class="boot-meta"><span id="bootStatus">Waking the workspace</span><span>v1.0</span></div>
+    </div>
+    <div class="boot-foot">Built on Linux <span>·</span> Thread Desktop 1.0</div>
+  </div>
+
+  <!-- Desktop -->
+  <div id="desktop" class="desktop">
+    <div class="wallpaper" aria-hidden="true">
+      <svg class="wallpaper-threads" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="wpA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="var(--accent)" stop-opacity="0"/>
+            <stop offset="0.45" stop-color="var(--accent)" stop-opacity="0.42"/>
+            <stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="wpB" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--accent-2)" stop-opacity="0"/>
+            <stop offset="0.5" stop-color="var(--accent-2)" stop-opacity="0.32"/>
+            <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M-80 640 C 280 520, 470 790, 820 640 S 1370 380, 1560 510" fill="none" stroke="url(#wpA)" stroke-width="1.4"/>
+        <path d="M-120 700 C 260 590, 500 850, 860 700 S 1390 450, 1560 570" fill="none" stroke="url(#wpA)" stroke-width="1"/>
+        <path d="M-60 210 C 300 90, 620 330, 960 190 S 1340 40, 1540 120" fill="none" stroke="url(#wpB)" stroke-width="1.2"/>
+        <circle cx="820" cy="640" r="3" fill="var(--accent)" fill-opacity="0.55"/>
+        <circle cx="960" cy="190" r="2.4" fill="var(--accent-2)" fill-opacity="0.55"/>
+      </svg>
+    </div>
+
+    <!-- Quick-access rail -->
+    <aside class="rail" aria-label="Quick access">
+      <button class="rail-brand" id="railBrand" type="button" aria-label="Open app launcher" title="App launcher (Alt + Space)">
+        <img src="/assets/logo.svg" width="38" height="38" alt="">
+      </button>
+      <span class="rail-sep"></span>
+      <nav class="rail-nav" aria-label="Apps">
+        <button class="rail-btn" type="button" data-app="workspace" aria-label="Workspace" title="Workspace"><span data-icon="workspace"></span></button>
+        <button class="rail-btn" type="button" data-app="browser" aria-label="Browser" title="Browser"><span data-icon="browser"></span></button>
+        <button class="rail-btn" type="button" data-app="files" aria-label="Files" title="Files"><span data-icon="folder"></span></button>
+        <button class="rail-btn" type="button" data-app="notes" aria-label="Notes" title="Notes"><span data-icon="note"></span></button>
+        <button class="rail-btn" type="button" data-app="calculator" aria-label="Calculator" title="Calculator"><span data-icon="calculator"></span></button>
+        <button class="rail-btn" type="button" data-app="monitor" aria-label="System Monitor" title="System Monitor"><span data-icon="monitor"></span></button>
+        <button class="rail-btn" type="button" data-app="settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
+      </nav>
+      <span class="rail-spacer"></span>
+      <button class="rail-btn rail-pet" id="railPet" type="button" aria-label="Hide Riff" title="Hide or show Riff"><span data-icon="paw"></span></button>
+    </aside>
+
+    <!-- Workspace hub + side widgets -->
+    <main class="content">
+      <section class="hub" id="hub" aria-label="Workspace hub">
+        <header class="hub-head">
+          <div class="hub-ident">
+            <span class="hub-mark" data-icon="layers"></span>
+            <span class="hub-title">Workspace</span>
+            <span class="hub-chip">Home</span>
+          </div>
+          <div class="hub-head-right">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Everything is saved locally</span>
+          </div>
+        </header>
+        <div class="hub-body">
+          <aside class="hub-side" aria-label="Workspace shortcuts">
+            <button class="btn btn-primary btn-block" id="hubNewProject" type="button"><span data-icon="plus"></span>New project</button>
+            <p class="mini-label">Sections</p>
+            <nav class="hub-links" aria-label="Workspace sections">
+              <button class="hub-link is-active" type="button" data-hub-tab="projects"><span data-icon="layers"></span>Projects<span class="hub-link-count" id="countProjects">0</span></button>
+              <button class="hub-link" type="button" data-hub-tab="recent"><span data-icon="clock"></span>Recent<span class="hub-link-count" id="countRecent">0</span></button>
+              <button class="hub-link" type="button" data-hub-tab="activity"><span data-icon="activity"></span>Activity</button>
+            </nav>
+            <p class="mini-label">Jump to</p>
+            <nav class="hub-links" aria-label="Quick launches">
+              <button class="hub-link" type="button" data-open-app="files"><span data-icon="folder"></span>Files</button>
+              <button class="hub-link" type="button" data-open-app="notes"><span data-icon="note"></span>Notes</button>
+              <button class="hub-link" type="button" data-open-app="monitor"><span data-icon="monitor"></span>System monitor</button>
+            </nav>
+            <div class="hub-storage" id="hubStorage">
+              <div class="storage-row"><span data-icon="hard-drive"></span><span>Local files</span><strong id="countFiles">0</strong></div>
+              <div class="storage-row"><span data-icon="note"></span><span>Saved notes</span><strong id="countNotes">0</strong></div>
+              <div class="storage-bar" aria-hidden="true"><span></span></div>
+              <p>Stored on this computer</p>
+            </div>
+          </aside>
+
+          <section class="hub-main">
+            <header class="hub-main-head">
+              <div class="hub-greeting">
+                <p class="eyebrow">YOUR SPACE</p>
+                <h1 id="hubGreeting">Welcome back.</h1>
+                <p class="hub-sub" id="hubSub">Pick up a project or start something new.</p>
+              </div>
+              <div class="hub-clock" aria-label="Current time and date">
+                <strong id="hubTime">--:--</strong>
+                <span id="hubDateLong">Loading date</span>
+              </div>
+            </header>
+
+            <div class="tabs" role="tablist" aria-label="Workspace sections">
+              <button class="tab is-active" type="button" role="tab" id="tab-projects" aria-controls="hubPanelProjects" aria-selected="true" data-hub-tab="projects">Projects</button>
+              <button class="tab" type="button" role="tab" id="tab-recent" aria-controls="hubPanelRecent" aria-selected="false" tabindex="-1" data-hub-tab="recent">Recent</button>
+              <button class="tab" type="button" role="tab" id="tab-activity" aria-controls="hubPanelActivity" aria-selected="false" tabindex="-1" data-hub-tab="activity">Activity</button>
+            </div>
+
+            <div class="hub-panels">
+              <div class="hub-panel is-active" id="hubPanelProjects" role="tabpanel" aria-labelledby="tab-projects" data-panel="projects">
+                <form class="project-form" id="projectForm" autocomplete="off" novalidate>
+                  <div class="field grow">
+                    <label for="projectName">New project</label>
+                    <input id="projectName" name="name" type="text" maxlength="40" placeholder="project-name" spellcheck="false" aria-describedby="projectFormError">
+                  </div>
+                  <div class="field select-field">
+                    <label for="projectType">Type</label>
+                    <select id="projectType" name="type">
+                      <option value="Starter">Starter</option>
+                      <option value="Writing">Writing</option>
+                      <option value="Design">Design</option>
+                    </select>
+                    <span class="select-caret" data-icon="chevron-down"></span>
+                  </div>
+                  <button class="btn btn-primary project-create" type="submit"><span data-icon="plus"></span>Create</button>
+                  <p class="form-error" id="projectFormError" role="alert" hidden></p>
+                </form>
+                <div class="project-grid" id="projectGrid" aria-live="polite"></div>
+              </div>
+
+              <div class="hub-panel" id="hubPanelRecent" role="tabpanel" aria-labelledby="tab-recent" data-panel="recent" hidden>
+                <div class="panel-heading">
+                  <div><h2>Recent items</h2><p>Apps, notes, and files you opened lately.</p></div>
+                  <button class="btn btn-ghost btn-small" id="clearRecent" type="button"><span data-icon="trash"></span>Clear</button>
+                </div>
+                <div class="recent-list" id="recentList" aria-live="polite"></div>
+              </div>
+
+              <div class="hub-panel" id="hubPanelActivity" role="tabpanel" aria-labelledby="tab-activity" data-panel="activity" hidden>
+                <div class="panel-heading">
+                  <div><h2>Activity</h2><p>Real changes made on this computer.</p></div>
+                  <button class="btn btn-ghost btn-small" id="clearActivity" type="button"><span data-icon="trash"></span>Clear</button>
+                </div>
+                <div class="activity-list" id="activityList" aria-live="polite"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="side-column" id="sideColumn" aria-label="Quick notes and system activity">
+        <section class="side-card quick-note-card">
+          <header class="side-card-head">
+            <div class="side-card-title"><span class="tile tile-violet"><span data-icon="note"></span></span><div><h2>Quick note</h2><p>Saved as you type</p></div></div>
+            <span class="save-state" id="quickNoteState" data-state="saved"><span data-icon="check"></span>Saved</span>
+          </header>
+          <textarea id="quickNote" maxlength="4000" placeholder="Write a quick note..." aria-label="Quick note"></textarea>
+          <footer class="quick-note-foot"><span>Stays on this computer</span><span id="quickNoteCount">0 / 4000</span></footer>
+        </section>
+
+        <section class="side-card live-card">
+          <header class="side-card-head">
+            <div class="side-card-title"><span class="tile tile-sky"><span data-icon="activity"></span></span><div><h2>System activity</h2><p>Live from this computer</p></div></div>
+            <span class="live-pill"><span></span>LIVE</span>
+          </header>
+          <div class="live-cpu-row">
+            <div><span class="metric-label">CPU usage</span><strong id="sideCpu">--<small>%</small></strong></div>
+            <span class="metric-aside" id="sideUptime">Up --</span>
+          </div>
+          <div class="cpu-graph" id="sideCpuGraph" role="img" aria-label="CPU usage over the last samples"></div>
+          <div class="live-rows">
+            <div class="live-row">
+              <div class="live-row-head"><span><span data-icon="chip"></span>Memory</span><strong id="sideRam">--%</strong></div>
+              <div class="meter" role="progressbar" aria-label="Memory usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sideRamMeter"><span></span></div>
+              <span class="live-row-sub" id="sideRamSub">-- of --</span>
+            </div>
+            <div class="live-row compact">
+              <div class="live-row-head"><span><span data-icon="wifi"></span>Network</span><strong id="sideNet">Checking</strong></div>
+              <span class="live-row-sub" id="sideHost">--</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- App windows -->
+    <div id="windowLayer" class="window-layer"></div>
+
+    <!-- Raccoon mascot -->
+    <div id="raccoon" class="raccoon" role="button" tabindex="0" aria-label="Riff, your Thread OS companion. Drag to move, or press Enter for quick access.">
+      <span class="raccoon-aura" aria-hidden="true"></span>
+      <svg class="raccoon-svg" viewBox="0 0 132 148" role="img" aria-label="Riff the raccoon">
+        <defs>
+          <linearGradient id="rfur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8D98B4"/><stop offset="0.55" stop-color="#626D89"/><stop offset="1" stop-color="#3C4560"/>
+          </linearGradient>
+          <linearGradient id="rhead" x1="20" y1="24" x2="108" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#AAB5CF"/><stop offset="0.5" stop-color="#7A86A3"/><stop offset="1" stop-color="#56617D"/>
+          </linearGradient>
+          <linearGradient id="rmask" x1="26" y1="48" x2="104" y2="84" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#111728"/><stop offset="0.5" stop-color="#1B2339"/><stop offset="1" stop-color="#0F1424"/>
+          </linearGradient>
+          <linearGradient id="rbelly" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C9D2E6"/><stop offset="1" stop-color="#8F9AB4"/>
+          </linearGradient>
+          <linearGradient id="rtail" x1="84" y1="78" x2="128" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#7F8BA8"/><stop offset="0.55" stop-color="#66718D"/><stop offset="1" stop-color="#3A4260"/>
+          </linearGradient>
+          <radialGradient id="rglow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#7CC8FF" stop-opacity="0.55"/><stop offset="1" stop-color="#7CC8FF" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="rsoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2"/>
+          </filter>
+        </defs>
+
+        <ellipse cx="66" cy="139" rx="36" ry="6.5" fill="url(#rglow)"/>
+        <ellipse cx="66" cy="140" rx="24" ry="3.6" fill="#030612" opacity="0.55"/>
+
+        <g class="raccoon-float">
+          <g class="raccoon-tail">
+            <path d="M84 110 C 104 122, 129 110, 126 88 C 124 70, 106 66, 100 80 C 96 90, 103 99, 113 96" fill="none" stroke="url(#rtail)" stroke-width="17" stroke-linecap="round"/>
+            <path d="M84 110 C 104 122, 129 110, 126 88 C 124 70, 106 66, 100 80 C 96 90, 103 99, 113 96" fill="none" stroke="#1A2136" stroke-width="17" stroke-linecap="round" stroke-dasharray="4 13" stroke-dashoffset="-7" opacity="0.85"/>
+            <path d="M84 110 C 104 122, 129 110, 126 88 C 124 70, 106 66, 100 80 C 96 90, 103 99, 113 96" fill="none" stroke="#C7D3EA" stroke-width="2" stroke-linecap="round" opacity="0.22" transform="translate(-2 -3)"/>
+          </g>
+
+          <g class="raccoon-body">
+            <ellipse cx="45" cy="108" rx="6.5" ry="11" fill="#4A5470" transform="rotate(16 45 108)"/>
+            <ellipse cx="87" cy="108" rx="6.5" ry="11" fill="#4A5470" transform="rotate(-16 87 108)"/>
+            <path d="M45 89 C37 99 36 117 46 126 C55 134 78 134 87 126 C97 117 95 99 87 89 Z" fill="url(#rfur)"/>
+            <path d="M56 99 C48 108 50 122 60 127 C65 129.5 68 129.5 73 127 C83 122 85 108 77 99 Z" fill="url(#rbelly)" opacity="0.96"/>
+            <ellipse cx="44" cy="115" rx="5.2" ry="6" fill="#D4DCEC" opacity="0.9"/>
+            <ellipse cx="88" cy="115" rx="5.2" ry="6" fill="#D4DCEC" opacity="0.9"/>
+            <path d="M51 92 C59 98 73 98 81 92" fill="none" stroke="#65CFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+            <circle cx="66" cy="103" r="4.2" fill="#79D5FF" stroke="#0F1628" stroke-width="1.4"/>
+            <circle cx="64.8" cy="101.7" r="1.15" fill="#FFFFFF" opacity="0.85"/>
+          </g>
+
+          <g class="raccoon-head">
+            <path d="M32 51 C21 43 15 28 20 18 C32 18 46 27 50 39 Z" fill="url(#rfur)"/>
+            <path d="M28 40 C22 34 21 28 22 24 C28 25 36 29 40 35 Z" fill="#B7C2DA" opacity="0.72"/>
+            <path d="M100 51 C111 43 117 28 112 18 C100 18 86 27 82 39 Z" fill="url(#rfur)"/>
+            <path d="M104 40 C110 34 111 28 110 24 C104 25 96 29 92 35 Z" fill="#B7C2DA" opacity="0.72"/>
+            <path d="M24 62 l-7 3 6 5 -4 6 7 1 Z" fill="#56617D"/>
+            <path d="M108 62 l7 3 -6 5 4 6 -7 1 Z" fill="#4B5672"/>
+            <path d="M66 26 C87 26 108 38 110 61 C112 82 94 96 66 96 C38 96 20 82 22 61 C24 38 45 26 66 26 Z" fill="url(#rhead)"/>
+            <path d="M27 59 C31 48 45 44 56 50 C61 52.5 64 57 66 61 C68 57 71 52.5 76 50 C87 44 101 48 105 59 C108 72 97 82 84 82 C76 82 70 78 66 73 C62 78 56 82 48 82 C35 82 24 72 27 59 Z" fill="url(#rmask)"/>
+            <path d="M31 55 C37 48 47 47 55 51" fill="none" stroke="#8FA4D9" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+            <path d="M101 55 C95 48 85 47 77 51" fill="none" stroke="#8FA4D9" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+            <g class="raccoon-eyes">
+              <ellipse cx="48" cy="64" rx="8.4" ry="7.8" fill="#F5F8FF"/>
+              <circle cx="49.6" cy="64.4" r="4.5" fill="#0A1020"/>
+              <circle cx="51.2" cy="62.6" r="1.55" fill="#FFFFFF"/>
+              <ellipse cx="84" cy="64" rx="8.4" ry="7.8" fill="#F5F8FF"/>
+              <circle cx="82.4" cy="64.4" r="4.5" fill="#0A1020"/>
+              <circle cx="84" cy="62.6" r="1.55" fill="#FFFFFF"/>
+            </g>
+            <path d="M51 77 C56 72 76 72 81 77 C85 86 77 93.5 66 93.5 C55 93.5 47 86 51 77 Z" fill="#DCE4F2"/>
+            <path d="M54 93 C58 96 62 97 66 97 C70 97 74 96 78 93" fill="none" stroke="#B8C3D9" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <path d="M61 79 C63 77 69 77 71 79 C71 82 68.4 84.6 66 85.2 C63.6 84.6 61 82 61 79 Z" fill="#111726"/>
+            <ellipse cx="64.2" cy="79" rx="1.9" ry="0.8" fill="#7F8BA8" opacity="0.75"/>
+            <path d="M66 85.2 C66 88.3 62.4 90 59.2 88.4 M66 85.2 C66 88.3 69.6 90 72.8 88.4" fill="none" stroke="#4C5670" stroke-width="1.7" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Raccoon quick menu -->
+    <div id="raccoonMenu" class="pet-menu" role="menu" aria-label="Riff quick access" hidden>
+      <header class="pet-menu-head">
+        <img src="/assets/raccoon.svg" width="34" height="36" alt="">
+        <div><strong>Riff</strong><span>Your desktop buddy</span></div>
+        <button class="icon-btn" id="petMenuClose" type="button" aria-label="Close quick menu"><span data-icon="x"></span></button>
+      </header>
+      <div class="pet-menu-grid" id="petMenuGrid"></div>
+      <footer class="pet-menu-foot">
+        <span>Drag Riff to move</span>
+        <button class="link-btn" id="petHide" type="button"><span data-icon="eye-off"></span>Tuck away</button>
+      </footer>
+    </div>
+
+    <!-- App launcher -->
+    <div id="launcher" class="launcher-layer" hidden>
+      <button class="launcher-scrim" id="launcherScrim" type="button" aria-label="Close app launcher" tabindex="-1"></button>
+      <section class="launcher-panel" role="dialog" aria-modal="true" aria-label="App launcher">
+        <header class="launcher-head">
+          <div>
+            <p class="eyebrow">THREAD OS</p>
+            <h2>What would you like to open?</h2>
+          </div>
+          <kbd>Esc</kbd>
+        </header>
+        <label class="launcher-search" for="launcherSearch">
+          <span data-icon="search"></span>
+          <input id="launcherSearch" type="search" placeholder="Search apps" autocomplete="off" spellcheck="false" aria-label="Search apps">
+          <kbd>Enter</kbd>
+        </label>
+        <div class="launcher-section-head"><span id="launcherSectionTitle">All apps</span><span id="launcherHint">Use ↑ ↓ and Enter</span></div>
+        <div class="launcher-grid" id="launcherGrid" role="listbox" aria-label="Applications"></div>
+        <div class="launcher-empty" id="launcherEmpty" hidden>
+          <span data-icon="search"></span>
+          <p>No apps match “<span id="launcherQuery"></span>”.</p>
+        </div>
+        <footer class="launcher-foot">
+          <div class="launcher-user"><img src="/assets/logo.svg" width="24" height="24" alt=""><span><strong>Thread OS 1.0</strong><small id="launcherUserLine">Local workspace</small></span></div>
+          <div class="launcher-foot-right">
+            <div class="power-wrap" id="powerWrap" hidden>
+              <button class="btn btn-ghost btn-small" id="powerBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span data-icon="power"></span>Power</button>
+              <div class="power-menu" id="powerMenu" role="menu" hidden>
+                <button type="button" role="menuitem" data-power="restart"><span data-icon="restart"></span>Restart</button>
+                <button type="button" role="menuitem" data-power="shutdown" class="danger"><span data-icon="power"></span>Shut down</button>
+              </div>
+            </div>
+            <span class="launcher-tip">Alt + Space toggles the launcher</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Taskbar -->
+    <footer class="taskbar" id="taskbar" aria-label="Taskbar">
+      <button class="tb-launcher" id="launcherBtn" type="button" aria-label="Open app launcher" title="App launcher (Alt + Space)">
+        <img src="/assets/logo.svg" width="34" height="34" alt="">
+      </button>
+      <div class="tb-pinned" id="tbPinned" aria-label="Pinned apps"></div>
+      <span class="tb-divider" aria-hidden="true"></span>
+      <div class="tb-running" id="tbRunning" aria-label="Open windows"></div>
+      <div class="tb-space"></div>
+      <button class="tb-widgets" id="tbWidgets" type="button" aria-label="Show quick notes and system activity" aria-expanded="false" title="Quick notes and system activity"><span data-icon="panel-right"></span></button>
+      <button class="tb-sys" id="tbStatus" type="button" aria-label="Open System Monitor" title="Open System Monitor">
+        <span class="net-pill"><span class="net-dot" id="netDot"></span><span id="netLabel">Checking</span></span>
+        <span class="tb-spark" id="tbSpark" aria-hidden="true"></span>
+        <span class="tb-clock"><strong id="tbTime">--:--</strong><span id="tbDate">Loading</span></span>
+      </button>
+    </footer>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+    <div id="modalRoot"></div>
+  </div>
+
+  <!-- Generic app window -->
+  <template id="tpl-window">
+    <article class="window" role="dialog" tabindex="-1">
+      <header class="window-bar">
+        <div class="window-ident">
+          <span class="window-icon"></span>
+          <span class="window-title"></span>
+        </div>
+        <div class="window-controls">
+          <button class="win-btn" type="button" data-win="minimize" aria-label="Minimize" title="Minimize"><span data-icon="minus"></span></button>
+          <button class="win-btn" type="button" data-win="maximize" aria-label="Maximize" title="Maximize"><span data-icon="maximize"></span></button>
+          <button class="win-btn win-close" type="button" data-win="close" aria-label="Close" title="Close"><span data-icon="x"></span></button>
+        </div>
+      </header>
+      <div class="window-body"></div>
+      <div class="resize-handle resize-n" data-resize="n"></div>
+      <div class="resize-handle resize-s" data-resize="s"></div>
+      <div class="resize-handle resize-e" data-resize="e"></div>
+      <div class="resize-handle resize-w" data-resize="w"></div>
+      <div class="resize-handle resize-ne" data-resize="ne"></div>
+      <div class="resize-handle resize-nw" data-resize="nw"></div>
+      <div class="resize-handle resize-se" data-resize="se"></div>
+      <div class="resize-handle resize-sw" data-resize="sw"></div>
+    </article>
+  </template>
+</body>
+</html>

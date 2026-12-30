@@ -1,176 +1,161 @@
-<div align="center">
-  <img src="assets/thread-logo.svg" width="128" alt="THREAD OS logo" />
-  <h1>THREAD OS</h1>
-  <p><strong>your computer your rules your system</strong></p>
-  <p>real bootable x86 os · preemptive kernel · kernel rendered desktop</p>
+# Thread OS
 
-  <a href="https://github.com/jamilislamov642-cell/thread-os/releases/download/v1.5.0/threados-v1.5.0-complete.zip"><img src="https://img.shields.io/badge/DOWNLOAD-PACKAGE-7C5CFF?style=for-the-badge&logo=archive&logoColor=white" alt="Download package"></a>
-  <a href="https://github.com/jamilislamov642-cell/thread-os/releases/download/v1.5.0/threados.iso"><img src="https://img.shields.io/badge/BOOT-ISO-00C2FF?style=for-the-badge&logo=linux&logoColor=071018" alt="Boot ISO"></a>
-  <a href="https://github.com/jamilislamov642-cell/thread-os/releases/download/v1.5.0/threados.img"><img src="https://img.shields.io/badge/BOOT-USB-00D68F?style=for-the-badge&logo=usb&logoColor=071018" alt="Boot USB image"></a>
-  <a href="https://github.com/jamilislamov642-cell/thread-os/releases"><img src="https://img.shields.io/badge/RELEASES-FF4D6D?style=for-the-badge&logo=github&logoColor=white" alt="Releases"></a>
+Thread OS is a Linux-based desktop operating system. It opens into a midnight-navy desktop with a bottom taskbar, a searchable app launcher, six built-in apps, live system widgets, and **Riff**, a small floating raccoon who keeps your favorite apps close.
 
-  <br>
-  <a href="https://github.com/jamilislamov642-cell/thread-os/issues"><img src="https://img.shields.io/badge/ISSUES-FFB000?style=for-the-badge&logo=github&logoColor=071018" alt="Issues"></a>
-  <a href="https://github.com/jamilislamov642-cell/thread-os/pulls"><img src="https://img.shields.io/badge/PULL%20REQUESTS-FF7A45?style=for-the-badge&logo=github&logoColor=white" alt="Pull requests"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-MIT-26C6DA?style=for-the-badge" alt="MIT license"></a>
+![Thread OS desktop](docs/screenshots/threados/desktop.png)
 
-  <p><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.de.md">Deutsch</a> · <a href="README.az.md">Azərbaycanca</a></p>
-</div>
+## What you get
 
----
-
-## the vibe
-
-THREAD OS is a small real operating system that boots from BIOS and drops into its own terminal plus a kernel-rendered desktop.
-
-no browser mockup. no fake progress. just a bootloader a kernel a scheduler and a surprisingly colorful VGA screen.
-
-> **latest:** `v1.5.0` · **tests:** `24/24 pass` · **arch:** `i686`
-
-## download the first package
-
-| file | what it is |
+| Part | What it does |
 |:--|:--|
-| [complete package](https://github.com/jamilislamov642-cell/thread-os/releases/download/v1.5.0/threados-v1.5.0-complete.zip) | source docs screenshots binaries and images |
-| [bootable ISO](https://github.com/jamilislamov642-cell/thread-os/releases/download/v1.5.0/threados.iso) | QEMU VirtualBox or VMware |
-| [USB image](https://github.com/jamilislamov642-cell/thread-os/releases/download/v1.5.0/threados.img) | raw floppy or legacy USB boot |
-| [release notes](https://github.com/jamilislamov642-cell/thread-os/releases/tag/v1.5.0) | checksums changelog and details |
+| **Desktop** | Aurora, Midnight, Nebula, and Graphite wallpapers. Sky, Violet, Mint, and Rose accents. Rounded windows with soft shadows and short, calm animations. |
+| **Taskbar** | Launcher button, pinned apps, running-app indicators, open windows, system status, live CPU sparkline, network state, clock, and date. |
+| **App launcher** | Search all apps, move with arrow keys, press Enter to open. `Alt+Space` opens it from anywhere. |
+| **Windows** | Move, resize, minimize, maximize, restore, and close. One window per app. Click the taskbar to switch or restore. `Alt+Tab` cycles windows. |
+| **Workspace** | Projects list, recent items, and activity. A new project makes a real folder with starter files. Quick note and live activity sit on the right. |
+| **Riff the raccoon** | Floats and blinks on the desktop. Click for a quick menu: Google, Browser, Files, Notes, Calculator, Settings, and Monitor. Drag to move. Hide or show from Settings or the left rail. |
+| **Browser** | Google search and real websites. In the Electron session, pages load inside the app window. Pop-ups stay in the same window. |
+| **Files** | Browse local folders. Create, rename, delete, and edit text files. Paths are locked inside your Files folder. |
+| **Notes** | Create, search, edit, and delete notes. Changes save to disk by themselves. |
+| **Settings** | Wallpaper, accent, motion, Riff on/off and position, pinned apps and their order, and live system facts. Changes save right away. |
+| **Calculator** | Mouse and keyboard input, percentages, sign change, backspace, divide-by-zero handling. |
+| **System Monitor** | Real CPU usage with a live glowing line graph, per-core meters, memory use, uptime, network, and system facts. Refreshes every two seconds. |
 
-## boot it
+## Screenshots
+
+| | |
+|:--:|:--:|
+| ![Notes](docs/screenshots/threados/notes.png) Notes | ![Files](docs/screenshots/threados/files.png) Files |
+| ![Settings](docs/screenshots/threados/settings.png) Settings | ![System Monitor](docs/screenshots/threados/monitor.png) System Monitor |
+| ![Riff quick menu](docs/screenshots/threados/raccoon.png) Riff quick menu | ![Browser](docs/screenshots/threados/browser.png) Browser start page |
+| ![Workspace](docs/screenshots/threados/workspace.png) Workspace with a new project | ![Browser inside Electron](docs/screenshots/threados/electron-browser.png) Browser inside Electron |
+
+![Thread OS in the Electron session](docs/screenshots/threados/electron.png)
+
+*Thread OS in the Electron session: the same desktop in its own app window, with the live taskbar, Riff, and System Monitor.*
+
+## Run the desktop now
+
+You need Node.js 20 or newer, npm, and a Linux x86_64 desktop session (X11 or Wayland). The Electron session needs a display server, like any desktop app.
 
 ```bash
-# from source
-make
-./scripts/run.sh
-
-# or just run the release image
-qemu-system-i386 -cdrom threados.iso -m 64M
+npm ci
+npm run electron
 ```
 
-then type:
+`npm ci` downloads the Electron runtime. If it is missing after install, run `node node_modules/electron/install.js`.
+
+You can also preview the same desktop in a normal web browser:
+
+```bash
+npm start
+# open http://localhost:3000
+```
+
+The web preview runs the full desktop and all apps. Two things differ:
+
+- The Browser opens sites in a **new browser tab**, because a normal web page cannot embed other sites. The Electron session embeds pages inside the Browser window.
+- The power menu appears only in the Thread OS system session.
+
+Your data lives in plain folders on your computer:
+
+| What | Default location | Override |
+|:--|:--|:--|
+| Preferences, notes, projects, recent items, activity | `~/.local/share/threados` | `THREADOS_DATA_DIR` |
+| Files shown in the Files app | `~/ThreadOS` | `THREADOS_FILES_DIR` |
+| Electron browser data (cookies, site storage) | Electron's app data folder | `THREADOS_USER_DATA_DIR` |
+
+See [BUILD.md](BUILD.md) for setup details and test commands, and [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for how to use the desktop.
+
+## Build the bootable OS image
+
+The `os/` folder contains a complete Debian 12 live-build setup. It packs this desktop and the Electron runtime into a bootable ISO that starts Xorg and opens Thread OS in kiosk mode. The image supports BIOS and UEFI boot and can keep your data on a labeled ext4 volume.
+
+```bash
+npm ci
+npm run build:iso          # uses Docker when available, otherwise sudo + live-build
+os/run-qemu.sh             # boot the ISO in QEMU with a persistent data disk
+```
+
+Read [os/README.md](os/README.md) before you build. It explains the requirements, the persistence disk, recovery consoles, and the limits.
+
+> **Status of the OS image:** the build scripts are written, but this environment could not run them: it had no Docker daemon, no root access to install live-build, and no QEMU. **The ISO build and a real VM boot have not been verified yet.** The first run on a Docker host or a Debian/Ubuntu host with root may need small fixes. The desktop, server, and Electron session were tested directly and do pass.
+
+## Tests and what was checked
+
+```bash
+npm test              # backend and storage tests
+npm run test:ui       # real desktop in headless Chromium, saves screenshots
+npm run test:electron # real Electron session; needs a display (or Xvfb)
+```
+
+| Check | Result in this build |
+|:--|:--|
+| `npm test` | **9 of 9 pass.** Static shell, CSP, API validation, notes, sandboxed files, projects, recent/activity, live system readings, and data surviving a service restart. |
+| `npm run test:ui` | **All 11 groups pass.** Boot, launcher, calculator, window focus/drag/resize/maximize/minimize, Notes save + reload, Files create/save, Settings, Monitor, Riff menu/drag/hide, Browser targets, Workspace, keyboard shortcuts, and zero page errors. |
+| `npm run test:electron` | **All 4 groups pass.** Preload bridge, isolated renderer, embedded `<webview>`, clean browser user agent, and pop-up links staying inside the same Browser window. Run under Xvfb on a headless host. |
+| Layout review | Screenshots reviewed at 1440×900. Layouts at 1024×768 and 1280×720 were also opened and checked: no horizontal overflow, windows fit above the taskbar. |
+| OS helpers | Shell syntax checked. `os/make-data-disk.sh` created a 256 MB ext4 image with label `THREADOS-DATA` and `blkid` read it back. |
+| Not verified | ISO build, VM boot, real hardware boot, disk install, Wi-Fi setup, GPU acceleration, audio, and suspend. |
+
+A separate Electron run loaded `https://example.com/` and `https://www.google.com/` inside the embedded Browser and confirmed the webview user agent looks like plain Chromium. Google showed its French cookie-consent page in this datacenter. Google can also send automated or datacenter IP addresses to its anti-bot page; that comes from Google, not Thread OS.
+
+## Project layout
 
 ```text
-desktop       apps          files
-monitor       status        settings
-theme next    bench         about
+electron/            Electron main process and safe preload bridge
+server/              Zero-dependency local service: API, storage, files, system readings
+  index.js           HTTP server, static files, CSP, API routes
+  store.js           Preferences, notes, recent items, activity, projects
+  files.js           Sandboxed file service
+  system.js          Real CPU, memory, uptime, and network sampling
+desktop/             Desktop user interface (plain ES modules, CSS, SVG, fonts)
+  index.html         Shell markup, boot screen, Riff artwork
+  css/               Design tokens, shell, windows, apps, mascot, responsive rules
+  js/main.js         Boot, polling, taskbar, shortcuts, shared state
+  js/window-manager.js
+  js/apps/           browser, files, notes, settings, calculator, monitor
+  js/hub.js, mascot.js, launcher.js, charts.js, icons.js, ui.js, api.js, config.js
+  assets/            Thread OS logo, Riff SVG, Inter and Space Grotesk fonts
+tests/               API test, UI test, Electron test
+os/                  Debian live image build kit, session scripts, QEMU runner
+docs/                User guide and screenshots (threados/ holds current images)
 ```
 
-## what is inside
+## Status and limits
 
-- 512 byte MBR bootloader
-- A20 setup and 32 bit protected mode
-- flat GDT and 256 gate IDT
-- PIC remapping and CPU exception handlers
-- PIT timer at 100 Hz
-- priority round robin preemptive scheduler
-- assembly context switching
-- thread create sleep yield kill and exit
-- 14 MB kernel heap
-- VGA text output and PS2 keyboard
-- COM1 serial mirror
-- mutexes spinlocks and atomic counters
-- THREAD Desktop dashboard with macOS-inspired top menu bar and dock
-- real-data performance dashboard with scheduler load wave and heap usage
-- app launcher Files Monitor Status and Settings
-- four live color themes
-- QEMU test suite with 23 passing checks
+**Thread OS desktop (tested):**
 
-## the desktop
+- All core desktop features listed above work and use real data. Nothing is simulated.
+- The Browser uses Electron's embedded Chromium webview. Pages are real websites. Tab management, bookmarks, downloads, extensions, and password storage are not included. The "open in system browser" button needs a default browser on the host.
+- Files browses images but has no image viewer or editor. Text editing is limited to 256 KB per file.
+- Notes and rich text are plain text only. There is no sync or sharing.
+- One window per app. Window positions are not restored after restart.
+- The desktop is English-only.
 
-<table>
-  <tr>
-    <td><img src="docs/screenshot_desktop_macos.png" alt="THREAD Desktop macOS-inspired workspace" /></td>
-    <td><img src="docs/screenshot_monitor.png" alt="THREAD Monitor" /></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>desktop</strong></td>
-    <td align="center"><strong>monitor</strong></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshot_apps.png" alt="THREAD Apps" /></td>
-    <td><img src="docs/screenshot_settings.png" alt="THREAD Settings" /></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>apps</strong></td>
-    <td align="center"><strong>settings</strong></td>
-  </tr>
-</table>
+**Operating system layer (not yet verified):**
 
-Everything above is rendered by the native kernel into VGA memory and uses live scheduler timer heap and thread data.
+- **No disk installer.** The live image runs from an ISO or USB drive. It does not install itself to an internal disk yet. A labeled `THREADOS-DATA` partition keeps files, notes, preferences, and browser data between boots.
+- **Kiosk runs as root.** There is no login screen, user account, lock screen, or disk encryption. This is a single-user live session.
+- **Wi-Fi has no graphical setup.** Wired DHCP works. Wi-Fi firmware and NetworkManager are included, but you must connect with `nmcli` from a recovery console.
+- **Software rendering by default** so virtual machines work. GPU acceleration, audio, suspend, printers, Bluetooth, and multi-monitor setup are not configured.
+- **No updates yet.** Rebuild the image to update Thread OS.
 
-### v1.5 native workspace and dashboard captures
+See [os/README.md](os/README.md) for the full list.
 
-These are real VGA framebuffer captures from QEMU running the v1.5.0 image.
+## Documentation
 
-<table>
-  <tr>
-    <td><img src="docs/screenshot_workspace_macos.png" alt="THREAD native macOS-inspired workspace" /></td>
-    <td><img src="docs/screenshot_finder_macos.png" alt="THREAD Finder-style files view" /></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>workspace</strong></td>
-    <td align="center"><strong>finder</strong></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshot_launchpad_macos.png" alt="THREAD app launcher" /></td>
-    <td><img src="docs/screenshot_settings_macos.png" alt="THREAD settings view" /></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>launchpad</strong></td>
-    <td align="center"><strong>settings</strong></td>
-  </tr>
-</table>
+- [BUILD.md](BUILD.md) — install dependencies, run, test, build the image
+- [INSTALL.md](INSTALL.md) — run as a desktop session, boot in a VM, write a USB drive, persistence, recovery
+- [ARCHITECTURE.md](ARCHITECTURE.md) — how the desktop, server, Electron wrapper, and OS layer fit together
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — desktop tour, apps, Riff, settings, shortcuts
+- [os/README.md](os/README.md) — live image build, QEMU, persistence, limits
+- [tests/README.md](tests/README.md) — what each test covers
 
-The monitor capture is available at [`docs/screenshot_monitor_macos.png`](docs/screenshot_monitor_macos.png). The live dashboard capture is [`docs/screenshot_dashboard_live.png`](docs/screenshot_dashboard_live.png).
+## Legacy v1.5 kernel
 
-The new workspace adds a compact macOS-inspired shell: a top menu bar, Finder-like sidebar, native window controls, live system cards, and a centered dock. It is still pure kernel-rendered VGA text, so it boots and works without a browser or graphical runtime.
+This repository used to hold a small text-mode i686 kernel with a VGA shell and TUI demos. That code remains under `kernel/`, `boot/`, `bootloader/`, `scripts/`, `iso/`, `Makefile`, and old docs such as `docs/ARCHITECTURE.md`, `docs/screenshot_*.png`, `README.ru.md`, `README.de.md`, `README.az.md`, `ROADMAP.md`, and `CONTRIBUTING.md`. It cannot run a graphical desktop or a real web browser, so the current Thread OS is built on Debian Linux with Electron instead. The legacy files are not used by Thread OS and are kept as history.
 
-## commands worth trying
+## License
 
-| command | mood |
-|:--|:--|
-| `desktop` | open the macOS-inspired workspace |
-| `home` / `apps` | return home or open the app launcher |
-| `files` | browse the native workspace view |
-| `monitor` | watch the kernel breathe |
-| `dashboard` | live real-data performance view; press any key to exit |
-| `settings` | personalize the system |
-| `theme next` | change the entire palette |
-| `spawn alpha 1` | start a real worker |
-| `threads` | inspect the scheduler |
-| `bench` | stress preemption and atomics |
-| `matrix` | turn on digital rain |
-| `shutdown` | leave cleanly |
-
-## build and verify
-
-```bash
-sudo apt-get install gcc nasm qemu-system-x86 xorriso mtools make
-sudo apt-get install gcc-i686-linux-gnu
-make
-./scripts/test.sh
-```
-
-The test suite boots the image in QEMU and checks boot handoff desktop startup app views settings themes threads memory concurrency uptime and shutdown.
-
-## status
-
-| now | next |
-|:--|:--|
-| bootable native kernel | persistent filesystem |
-| preemptive multitasking | richer Files operations |
-| macOS-inspired menu bar and dock | mouse and better input navigation |
-| live themes telemetry and performance dashboard | hardware drivers and framebuffer graphics |
-| ISO and USB releases | graphical installer |
-
-## links
-
-[build guide](BUILD.md) · [user guide](docs/USER_GUIDE.md) · [kernel architecture](docs/ARCHITECTURE.md) · [roadmap](ROADMAP.md) · [issues](https://github.com/jamilislamov642-cell/thread-os/issues) · [pull requests](https://github.com/jamilislamov642-cell/thread-os/pulls) · [releases](https://github.com/jamilislamov642-cell/thread-os/releases)
-
-## contribute
-
-read [CONTRIBUTING.md](CONTRIBUTING.md) then build it run the tests and open a focused issue or pull request.
-
-**THREAD OS** · [MIT](LICENSE) · [jynza.cc](https://jynza.cc)
-
-<div align="center"><sub>quietly becoming a real operating system</sub></div>
+MIT. See [LICENSE](LICENSE).

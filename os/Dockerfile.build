@@ -1,0 +1,36 @@
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# live-build and the tools it needs on the build host. Packages needed only
+# inside the image being built are listed in os/package-lists/*.list.*.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      live-build \
+      debootstrap \
+      wget \
+      apt-utils \
+      xorriso \
+      squashfs-tools \
+      mtools \
+      dosfstools \
+      fdisk \
+      cpio \
+      file \
+      xz-utils \
+      bzip2 \
+      e2fsprogs \
+      util-linux \
+      isolinux \
+      syslinux-common \
+      librsvg2-bin \
+      grub-pc-bin \
+      grub-efi-amd64-bin \
+      grub-efi-amd64-signed \
+      shim-signed \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY build-iso-inner.sh /usr/local/bin/threados-build-iso
+RUN chmod +x /usr/local/bin/threados-build-iso
+
+ENTRYPOINT ["/usr/local/bin/threados-build-iso"]

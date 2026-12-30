@@ -1,0 +1,51 @@
+#!/bin/sh
+# Thread OS live session launcher.
+#
+# Starts Xorg on tty1 and opens the Thread OS desktop in kiosk mode. When a disk
+# or partition labeled THREADOS-DATA is attached, it is mounted at
+# /var/lib/threados and holds files, notes, preferences, and browser data.
+# Without that volume, data lives in RAM for this boot only.
+set -u
+
+DATA_MOUNT="/var/lib/threados"
+RUNTIME_DIR="/run/threados"
+
+mkdir -p "$DATA_MOUNT" "$RUNTIME_DIR/runtime"
+chmod 700 "$RUNTIME_DIR/runtime"
+
+# Disks and USB volumes can appear a few seconds after the kernel starts.
+DATA_DEV=""
+i=0
+while [ "$i" -lt 20 ]; do
+  DATA_DEV="$(blkid -L THREADOS-DATA 2>/dev/null || true)"
+  [ -n "$DATA_DEV" ] && break
+  i=$((i + 1))
+  sleep 0.5
+done
+
+if [ -n "$DATA_DEV" ]; then
+  if mount -o rw,noatime "$DATA_DEV" "$DATA_MOUNT" 2>/dev/null; then
+    logger -t threados "Mounted persistent data volume $DATA_DEV on $DATA_MOUNT" 2>/dev/null || true
+  else
+    logger -t threados "Could not mount $DATA_DEV; using temporary storage for this boot" 2>/dev/null || true
+  fi
+else
+  logger -t threados "No THREADOS-DATA volume found; using temporary storage for this boot" 2>/dev/null || true
+fi
+
+mkdir -p "$DATA_MOUNT/data" "$DATA_MOUNT/Files" "$DATA_MOUNT/electron"
+
+export HOME=/root
+export XDG_RUNTIME_DIR="$RUNTIME_DIR/runtime"
+export THREADOS_DATA_DIR="$DATA_MOUNT/data"
+export THREADOS_FILES_DIR="$DATA_MOUNT/Files"
+export THREADOS_USER_DATA_DIR="$DATA_MOUNT/electron"
+export THREADOS_KIOSK=1
+export THREADOS_ALLOW_POWER=1
+# Software rendering is the safe choice in virtual machines and on basic GPUs.
+# Remove this line on real hardware if you want Electron to try GPU acceleration.
+export THREADOS_DISABLE_GPU=1
+
+# Xorg only opens the local display and listens on no network socket.
+# When Electron exits, Xorg exits with it and systemd restarts this service.
+exec xinit /usr/local/lib/threados/threados-client -- :0 vt1 -nolisten tcp -logfile /var/log/threados-xorg.log

@@ -1,0 +1,13 @@
+#!/bin/sh
+# X client for the Thread OS kiosk session. Started by threados-session.
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/threados/runtime}"
+export ELECTRON_DISABLE_SECURITY_WARNINGS=true
+
+# --no-sandbox: the live session runs as root, so Chromium's setuid sandbox is not used.
+# --disable-gpu: keep rendering stable on virtual machines and basic display drivers.
+exec /opt/threados/electron-dist/electron \
+  --no-sandbox \
+  --disable-gpu \
+  --disable-dev-shm-usage \
+  /opt/threados/electron/main.cjs

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Thread OS">
+  <defs>
+    <linearGradient id="tbg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F6BFF"/>
+      <stop offset="0.55" stop-color="#6F63FF"/>
+      <stop offset="1" stop-color="#9D5CFF"/>
+    </linearGradient>
+    <linearGradient id="tring" x1="15" y1="42" x2="49" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8DEBFF"/>
+      <stop offset="1" stop-color="#B6A4FF"/>
+    </linearGradient>
+    <radialGradient id="tglow" cx="0.25" cy="0.1" r="0.9">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#tbg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#tglow)"/>
+  <rect x="3.75" y="3.75" width="56.5" height="56.5" rx="16.25" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <path d="M15.5 42.5c5.6 8.3 20.5 10.4 32.6 1.8" fill="none" stroke="url(#tring)" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M20 25.5h24" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M32 25.5v20" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round"/>
+  <circle cx="48.5" cy="19.5" r="3.4" fill="#A5EEFF"/>
+</svg>
