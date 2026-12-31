@@ -57,5 +57,10 @@ export const api = {
   deleteProject: (id) => request(`/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   recordRecent: (item) => request('/recent', { method: 'POST', body: item }),
   clearRecent: () => request('/recent', { method: 'DELETE' }),
-  clearActivity: () => request('/activity', { method: 'DELETE' })
+  clearActivity: () => request('/activity', { method: 'DELETE' }),
+
+  search: (query) => request(`/search?q=${encodeURIComponent(query)}`),
+  focusState: () => request('/focus'),
+  addFocus: (session) => request('/focus', { method: 'POST', body: session }),
+  clearFocus: () => request('/focus', { method: 'DELETE' })
 };

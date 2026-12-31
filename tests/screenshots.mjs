@@ -82,7 +82,7 @@ try {
     wallpaper: 'aurora',
     accent: 'sky',
     quickNote: 'Ideas for the weekend:\n• Call Mom\n• Buy oat milk\n• Finish the photo album',
-    pinnedApps: ['browser', 'files', 'notes', 'calculator', 'monitor', 'settings'],
+    pinnedApps: ['browser', 'files', 'notes', 'calculator', 'monitor', 'focus', 'terminal', 'settings'],
     raccoon: { enabled: true, x: 88.5, y: 80 }
   });
 
@@ -133,7 +133,7 @@ try {
   await api('POST', '/api/files/file', {
     path: '',
     name: 'Ideas.md',
-    content: '# Small ideas\n\n- A weekly review note every Sunday\n- Photo album with one line per picture\n- Recipe cards that fit in one screen\n'
+    content: '# Small ideas\n\n- A weekly review note every Sunday\n- Photo album with one line per picture\n- Recipe cards that fit in one screen\n- A weekend photo walk along the river\n'
   });
   const files = (await api('GET', '/api/files?path=Projects/Aurora%20Notes')).entries.map((entry) => entry.name);
   if (files.includes('README.md')) {
@@ -240,6 +240,16 @@ try {
   await page.waitForSelector('.launcher-item[data-launch="monitor"]');
   await sleep(250);
   await shot('launcher-search.png');
+  await page.locator('#launcherSearch').fill('128*(4+2)');
+  await page.waitForSelector('#launcherHits .launcher-hit[data-kind="calc"]');
+  await sleep(250);
+  await shot('launcher-math.png');
+  await page.locator('#launcherSearch').fill('weekend');
+  await page.waitForSelector('#launcherHits .launcher-hit[data-kind="note"]', { timeout: 6000 });
+  await page.waitForSelector('#launcherHits .launcher-hit[data-kind="file"]');
+  await page.waitForSelector('#launcherHits .launcher-hit[data-kind="project"]');
+  await sleep(250);
+  await shot('global-search.png');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#launcher', { state: 'hidden' });
 
@@ -310,6 +320,39 @@ try {
   await shot('browser.png');
   await closeWindow('browser');
 
+  // Terminal: Thread Shell with neofetch, real files, and a calculation.
+  await openFromRail('terminal');
+  await page.waitForSelector('.window[data-app="terminal"] .term-app');
+  await resizeWindow('terminal', 0, 150);
+  for (const [index, line] of ['clear', 'neofetch', 'ls', 'calc (128*4)+16', 'notes'].entries()) {
+    await page.locator('#termInput').fill(line);
+    await page.locator('#termInput').press('Enter');
+    await sleep(index === 0 ? 300 : 460);
+  }
+  await sleep(350);
+  await shot('terminal.png');
+  await closeWindow('terminal');
+
+  // Focus timer with a running block and a short session history.
+  for (const session of [
+    { minutes: 45, label: 'Portfolio case studies' },
+    { minutes: 25, label: 'Write the station scene' },
+    { minutes: 15, label: 'Clear the inbox' }
+  ]) {
+    await api('POST', '/api/focus', session);
+  }
+  await openFromRail('focus');
+  await page.waitForSelector('.window[data-app="focus"] .focus-app');
+  await page.waitForFunction(() => document.querySelectorAll('#focusHistory .focus-history-row').length === 3, null, { timeout: 6000 });
+  await page.locator('[data-focus-minutes="25"]').click();
+  await page.locator('#focusTask').fill('Write the station scene');
+  await page.locator('#focusToggle').click();
+  await page.waitForFunction(() => document.querySelector('#focusStatus')?.dataset.state === 'running');
+  await sleep(1400);
+  await shot('focus.png');
+  await page.locator('#focusReset').click();
+  await closeWindow('focus');
+
   // Riff's quick menu.
   await page.locator('#raccoon').click();
   await page.waitForSelector('#raccoonMenu:not([hidden])');
@@ -378,6 +421,20 @@ try {
   await closeWindow('settings');
   await sleep(450);
   await shot('theme-graphite.png');
+
+  await openFromRail('settings');
+  await page.waitForSelector('.window[data-app="settings"] .wallpaper-option');
+  await setTheme('ember', 'amber');
+  await closeWindow('settings');
+  await sleep(450);
+  await shot('theme-ember.png');
+
+  await openFromRail('settings');
+  await page.waitForSelector('.window[data-app="settings"] .wallpaper-option');
+  await setTheme('glacier', 'orchid');
+  await closeWindow('settings');
+  await sleep(450);
+  await shot('theme-glacier.png');
 
   await openFromRail('settings');
   await page.waitForSelector('.window[data-app="settings"] .wallpaper-option');

@@ -95,6 +95,7 @@ export function initHub(ctx) {
       note: { icon: 'note', tile: 'tile-violet' },
       project: { icon: 'layers', tile: 'tile-sky' },
       file: { icon: 'file-text', tile: 'tile-amber' },
+      focus: { icon: 'timer', tile: 'tile-rose' },
       preference: { icon: 'settings', tile: 'tile-rose' }
     };
     activityList.innerHTML = workspace.activity.map((item) => {

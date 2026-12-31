@@ -68,6 +68,8 @@
         <button class="rail-btn" type="button" data-app="files" aria-label="Files" title="Files"><span data-icon="folder"></span></button>
         <button class="rail-btn" type="button" data-app="notes" aria-label="Notes" title="Notes"><span data-icon="note"></span></button>
         <button class="rail-btn" type="button" data-app="calculator" aria-label="Calculator" title="Calculator"><span data-icon="calculator"></span></button>
+        <button class="rail-btn" type="button" data-app="terminal" aria-label="Terminal" title="Terminal"><span data-icon="terminal"></span></button>
+        <button class="rail-btn" type="button" data-app="focus" aria-label="Focus" title="Focus"><span data-icon="timer"></span></button>
         <button class="rail-btn" type="button" data-app="monitor" aria-label="System Monitor" title="System Monitor"><span data-icon="monitor"></span></button>
         <button class="rail-btn" type="button" data-app="settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
       </nav>
@@ -102,6 +104,8 @@
             <nav class="hub-links" aria-label="Quick launches">
               <button class="hub-link" type="button" data-open-app="files"><span data-icon="folder"></span>Files</button>
               <button class="hub-link" type="button" data-open-app="notes"><span data-icon="note"></span>Notes</button>
+              <button class="hub-link" type="button" data-open-app="focus"><span data-icon="timer"></span>Focus</button>
+              <button class="hub-link" type="button" data-open-app="terminal"><span data-icon="terminal"></span>Terminal</button>
               <button class="hub-link" type="button" data-open-app="monitor"><span data-icon="monitor"></span>System monitor</button>
             </nav>
             <div class="hub-storage" id="hubStorage">
@@ -317,14 +321,15 @@
         </header>
         <label class="launcher-search" for="launcherSearch">
           <span data-icon="search"></span>
-          <input id="launcherSearch" type="search" placeholder="Search apps" autocomplete="off" spellcheck="false" aria-label="Search apps">
+          <input id="launcherSearch" type="search" placeholder="Search apps, notes, files, projects…" autocomplete="off" spellcheck="false" aria-label="Search apps, notes, files, and projects">
           <kbd>Enter</kbd>
         </label>
         <div class="launcher-section-head"><span id="launcherSectionTitle">All apps</span><span id="launcherHint">Use ↑ ↓ and Enter</span></div>
         <div class="launcher-grid" id="launcherGrid" role="listbox" aria-label="Applications"></div>
+        <div class="launcher-hits" id="launcherHits" role="listbox" aria-label="Search results from your things" hidden></div>
         <div class="launcher-empty" id="launcherEmpty" hidden>
           <span data-icon="search"></span>
-          <p>No apps match “<span id="launcherQuery"></span>”.</p>
+          <p><span id="launcherEmptyText">No apps match</span> “<span id="launcherQuery"></span>”.</p>
         </div>
         <footer class="launcher-foot">
           <div class="launcher-user"><img src="/assets/logo.svg" width="24" height="24" alt=""><span><strong>Thread OS 1.0</strong><small id="launcherUserLine">Local workspace</small></span></div>

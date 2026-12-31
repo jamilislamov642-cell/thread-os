@@ -154,6 +154,8 @@ kbd {
 .app-glyph[data-app='files'] { color: #f6c56d; background: rgba(246, 197, 109, 0.1); border-color: rgba(246, 197, 109, 0.18); }
 .app-glyph[data-app='notes'] { color: #b9a8ff; background: rgba(185, 168, 255, 0.1); border-color: rgba(185, 168, 255, 0.18); }
 .app-glyph[data-app='calculator'] { color: #6fe3bd; background: rgba(111, 227, 189, 0.1); border-color: rgba(111, 227, 189, 0.18); }
+.app-glyph[data-app='terminal'] { color: #93e57f; background: rgba(147, 229, 127, 0.1); border-color: rgba(147, 229, 127, 0.18); }
+.app-glyph[data-app='focus'] { color: #ffa26e; background: rgba(255, 162, 110, 0.1); border-color: rgba(255, 162, 110, 0.18); }
 .app-glyph[data-app='monitor'] { color: #8fb5ff; background: rgba(143, 181, 255, 0.1); border-color: rgba(143, 181, 255, 0.18); }
 .app-glyph[data-app='settings'] { color: #ff9bb5; background: rgba(255, 155, 181, 0.1); border-color: rgba(255, 155, 181, 0.18); }
 .app-glyph[data-app='workspace'] { color: #a9b8ff; background: rgba(169, 184, 255, 0.1); border-color: rgba(169, 184, 255, 0.18); }

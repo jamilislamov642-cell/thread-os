@@ -1,167 +1,288 @@
+<div align="center">
+
+<img src="desktop/assets/logo.svg" alt="Thread OS logo" width="92" height="92">
+
 # Thread OS
 
-Thread OS is a Linux-based desktop operating system. It opens into a midnight-navy desktop with a bottom taskbar, a searchable app launcher, six built-in apps, live system widgets, and **Riff**, a small floating raccoon who keeps your favorite apps close.
+**A calm, private, hackable desktop — with a raccoon.**
+
+Eight real apps, global search that finds your notes and files, a shell that works on your own folders,
+a focus timer, six hand-drawn themes, and live system widgets. Everything runs locally. Nothing phones home.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-7cc8ff?style=for-the-badge)](LICENSE)
+[![Node 20+](https://img.shields.io/badge/Node-20%2B-43853d?style=for-the-badge&logo=nodedotjs&logoColor=white)](BUILD.md)
+[![Zero runtime dependencies](https://img.shields.io/badge/Runtime%20dependencies-0-74e6c0?style=for-the-badge)](#what-makes-it-different)
+[![Electron](https://img.shields.io/badge/Electron-desktop-47848f?style=for-the-badge&logo=electron&logoColor=white)](electron/main.cjs)
+[![Playwright](https://img.shields.io/badge/Tested%20with-Playwright-2ead33?style=for-the-badge&logo=playwright&logoColor=white)](tests/README.md)
+[![Tests passing](https://img.shields.io/badge/Tests-11%20API%20%2B%2015%20UI%20%2B%204%20Electron-93e57f?style=for-the-badge)](#tests-and-what-was-checked)
+[![Real screenshots](https://img.shields.io/badge/Screenshots-29%20real%20captures-b4a1ff?style=for-the-badge)](#screenshot-gallery)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff9ab8?style=for-the-badge)](CONTRIBUTING.md)
+
+[🚀 Quick start](#run-the-desktop-now) · [🖼️ Interactive tour](docs/showcase/index.html) · [📸 Gallery](#screenshot-gallery) · [📖 User guide](docs/USER_GUIDE.md) · [🧱 Build the ISO](#build-the-bootable-os-image)
+
+<br>
 
 ![Thread OS desktop](docs/screenshots/threados/desktop.png)
 
-## What you get
+</div>
+
+## Why this exists
+
+macOS and Windows are enormous, closed, and full of things you did not ask for. Thread OS takes the opposite bet:
+**a small desktop you can read, change, and trust.** The whole server is dependency-free Node. The whole desktop is
+plain ES modules and CSS. Your notes, files, projects, and focus sessions live in folders you can open with any tool.
+And yes — there is a floating raccoon named Riff who keeps your favorite apps one click away.
+
+It will not replace your daily driver today. It is, however, a genuinely nicer place to think, write, and tinker.
+
+## What makes it different
+
+| | macOS / Windows | Thread OS |
+|:--|:--|:--|
+| **Your data** | Synced to vendor clouds by default | Plain local folders: `~/.local/share/threados` and `~/ThreadOS`. No account, no telemetry |
+| **Search** | Searches the web and the store first | `Alt+Space` searches **your** notes, files, and projects — and answers math inline, no `eval` |
+| **Terminal** | Full OS shell | A safe Thread Shell that runs `ls`, `cat`, `write`, `search`, `calc`, `theme` on your own sandboxed folders |
+| **Focus** | Third-party apps and subscriptions | Built-in pomodoro timer with a real session log and daily stats |
+| **Hackability** | Closed source | Read every line: zero-dependency server, plain JS/CSS desktop, one Electron wrapper |
+| **Weight** | Tens of GB | A few MB of code plus the Electron runtime |
+| **Companion** | Clippy, retired | Riff the raccoon, alive and draggable |
+| **Honesty** | "It just works" | This README tells you exactly what is tested and what is not |
+
+## The desktop at a glance
+
+<div align="center">
+
+![Workspace](docs/screenshots/threados/workspace.png)
+
+</div>
 
 | Part | What it does |
 |:--|:--|
-| **Desktop** | Aurora, Midnight, Nebula, and Graphite wallpapers. Sky, Violet, Mint, and Rose accents. Rounded windows with soft shadows and short, calm animations. |
-| **Taskbar** | Launcher button, pinned apps, running-app indicators, open windows, system status, live CPU sparkline, network state, clock, and date. |
-| **App launcher** | Search all apps, move with arrow keys, press Enter to open. `Alt+Space` opens it from anywhere. |
-| **Windows** | Move, resize, minimize, maximize, restore, and close. One window per app. Click the taskbar to switch or restore. `Alt+Tab` cycles windows. |
-| **Workspace** | Projects list, recent items, and activity. A new project makes a real folder with starter files. Quick note and live activity sit on the right. |
-| **Riff the raccoon** | Floats and blinks on the desktop. Click for a quick menu: Google, Browser, Files, Notes, Calculator, Settings, and Monitor. Drag to move. Hide or show from Settings or the left rail. |
-| **Browser** | Google search and real websites. In the Electron session, pages load inside the app window. Pop-ups stay in the same window. |
-| **Files** | Browse local folders. Create, rename, delete, and edit text files. Paths are locked inside your Files folder. |
-| **Notes** | Create, search, edit, and delete notes. Changes save to disk by themselves. |
-| **Settings** | Wallpaper, accent, motion, Riff on/off and position, pinned apps and their order, and live system facts. Changes save right away. |
-| **Calculator** | Mouse and keyboard input, percentages, sign change, backspace, divide-by-zero handling. |
-| **System Monitor** | Real CPU usage with a live glowing line graph, per-core meters, memory use, uptime, network, and system facts. Refreshes every two seconds. |
+| **Desktop** | Six wallpapers (Aurora, Midnight, Nebula, Graphite, Ember, Glacier) and six accents (Sky, Violet, Mint, Rose, Amber, Orchid). Rounded windows, soft shadows, calm animations you can switch off. |
+| **Launcher + global search** | `Alt+Space` from anywhere. Type to filter apps, search notes / files / projects across the whole workspace, or type `12*(3+4)` for an instant answer you can copy. Full keyboard navigation. |
+| **Taskbar** | Launcher, eight pinned apps, running-app indicators, live CPU sparkline, network state, clock and date. Reorder and pin from Settings. |
+| **Windows** | Move, resize, minimize, maximize, restore, close. `Alt+Tab` cycles. One window per app. |
+| **Workspace hub** | Projects (real folders with starter files), recent items, activity trail, quick note, live system card. |
+| **Terminal** | Thread Shell: `help`, `ls`, `cd`, `cat`, `mkdir`, `touch`, `write`, `rm`, `notes`, `note`, `projects`, `search`, `calc`, `open`, `theme`, `neofetch`, `history`, Tab completion, ↑↓ history. Real files, sandboxed. |
+| **Focus** | 15 / 25 / 45 / 60 minute blocks, animated progress ring, pause/resume, Space shortcut, session log with today and all-time totals. |
+| **Browser** | Google search and real websites. Electron embeds pages in the window; the web preview opens a new tab. |
+| **Files** | Browse, create, rename, delete, edit text files. Paths are locked inside your Files folder. |
+| **Notes** | Create, search, edit, delete. Autosaves to disk. |
+| **Calculator** | Mouse + keyboard, percent, sign, backspace, divide-by-zero handling. |
+| **System Monitor** | Real CPU with a live glowing graph, per-core meters, memory, uptime, network, system facts. Refreshes every 2 s. |
+| **Settings** | Wallpaper, accent, motion, Riff on/off and position, pinned apps and order, live system facts. Saves instantly. |
+| **Riff the raccoon** | Floats, blinks, drags. Quick menu: Google, Browser, Files, Notes, Calculator, Terminal, Focus, Settings, Monitor. Hide from the rail or Settings. |
 
-## Screenshots
+## Screenshot gallery
 
-Every image below is a real screenshot of the running desktop. `npm run screenshots` captures the browser-preview images with sample notes, projects, and files in temporary folders. `npm run test:electron` captures `electron.png`; `electron-browser.png` shows github.com loaded inside the in-app Browser of the real Electron session. Nothing is drawn or edited by hand.
+Every image below is a **real screenshot of the running desktop** — captured by `npm run screenshots` (27 images)
+and `npm run test:electron` (`electron.png`), plus one manual Electron Browser capture. Nothing is drawn or edited by hand.
+Open the [interactive tour](docs/showcase/index.html) for a filterable, keyboard-navigable version of this gallery.
+
+<details open>
+<summary><b>🔎 Launcher &amp; global search</b> — apps, math, and everything you own</summary>
+<br>
 
 | | |
 |:--:|:--:|
-| ![App launcher](docs/screenshots/threados/launcher.png) App launcher | ![Launcher search](docs/screenshots/threados/launcher-search.png) Search in the launcher |
-| ![Notes](docs/screenshots/threados/notes.png) Notes with a saved note | ![Files](docs/screenshots/threados/files.png) Files with the text editor |
-| ![Calculator](docs/screenshots/threados/calculator.png) Calculator | ![System Monitor](docs/screenshots/threados/monitor.png) System Monitor with live readings |
-| ![Browser](docs/screenshots/threados/browser.png) Browser start page | ![Multitasking](docs/screenshots/threados/multitasking.png) Notes, Monitor, and Calculator open together |
-| ![Workspace](docs/screenshots/threados/workspace.png) Workspace projects | ![Workspace activity](docs/screenshots/threados/workspace-activity.png) Workspace activity |
-| ![Workspace recent](docs/screenshots/threados/workspace-recent.png) Workspace recent items | ![Riff quick menu](docs/screenshots/threados/raccoon.png) Riff quick menu |
-| ![Settings appearance](docs/screenshots/threados/settings.png) Settings: appearance | ![Settings Riff](docs/screenshots/threados/settings-riff.png) Settings: Riff |
-| ![Settings taskbar](docs/screenshots/threados/settings-taskbar.png) Settings: taskbar | ![Settings system](docs/screenshots/threados/settings-system.png) Settings: system |
-| ![Midnight theme](docs/screenshots/threados/theme-midnight.png) Midnight wallpaper with Mint accent | ![Nebula theme](docs/screenshots/threados/theme-nebula.png) Nebula wallpaper with Violet accent |
-| ![Graphite theme](docs/screenshots/threados/theme-graphite.png) Graphite wallpaper with Rose accent | ![Compact layout](docs/screenshots/threados/compact-1024.png) Compact 1024×768 layout |
-| ![Thread OS in Electron](docs/screenshots/threados/electron.png) Thread OS in the Electron session | ![Browser inside Electron](docs/screenshots/threados/electron-browser.png) A real site inside the Electron Browser |
+| ![App launcher](docs/screenshots/threados/launcher.png) All apps, keyboard-first | ![Launcher filter](docs/screenshots/threados/launcher-search.png) Filter apps as you type |
+| ![Inline math](docs/screenshots/threados/launcher-math.png) `128*(4+2)` → instant answer, click to copy | ![Global search](docs/screenshots/threados/global-search.png) "weekend" finds a note, two files, and a project |
+
+</details>
+
+<details open>
+<summary><b>🖥️ The new apps</b> — Terminal and Focus</summary>
+<br>
+
+| | |
+|:--:|:--:|
+| ![Terminal](docs/screenshots/threados/terminal.png) Thread Shell: `neofetch`, real `ls`, `calc`, `notes` | ![Focus](docs/screenshots/threados/focus.png) Focus timer running, with today's stats and session log |
+
+</details>
+
+<details>
+<summary><b>📝 Everyday apps</b> — Notes, Files, Calculator, Monitor, Browser</summary>
+<br>
+
+| | |
+|:--:|:--:|
+| ![Notes](docs/screenshots/threados/notes.png) Notes, autosaved | ![Files](docs/screenshots/threados/files.png) Files with the text editor |
+| ![Calculator](docs/screenshots/threados/calculator.png) Calculator | ![System Monitor](docs/screenshots/threados/monitor.png) System Monitor, live graph |
+| ![Browser](docs/screenshots/threados/browser.png) Browser start page | ![Multitasking](docs/screenshots/threados/multitasking.png) Three windows, one calm desktop |
+
+</details>
+
+<details>
+<summary><b>🗂️ Workspace</b> — projects, activity, recent</summary>
+<br>
+
+| | |
+|:--:|:--:|
+| ![Workspace projects](docs/screenshots/threados/workspace.png) Projects are real folders | ![Activity](docs/screenshots/threados/workspace-activity.png) Activity trail |
+| ![Recent](docs/screenshots/threados/workspace-recent.png) Recent items | ![Riff menu](docs/screenshots/threados/raccoon.png) Riff's quick menu |
+
+</details>
+
+<details>
+<summary><b>⚙️ Settings</b> — appearance, Riff, taskbar, system</summary>
+<br>
+
+| | |
+|:--:|:--:|
+| ![Appearance](docs/screenshots/threados/settings.png) Six wallpapers, six accents | ![Riff settings](docs/screenshots/threados/settings-riff.png) Riff on/off and position |
+| ![Taskbar settings](docs/screenshots/threados/settings-taskbar.png) Pin and reorder apps | ![System facts](docs/screenshots/threados/settings-system.png) Live system facts and data paths |
+
+</details>
+
+<details>
+<summary><b>🎨 Themes</b> — all six wallpapers</summary>
+<br>
+
+| | | |
+|:--:|:--:|:--:|
+| ![Midnight](docs/screenshots/threados/theme-midnight.png) Midnight · Mint | ![Nebula](docs/screenshots/threados/theme-nebula.png) Nebula · Violet | ![Graphite](docs/screenshots/threados/theme-graphite.png) Graphite · Rose |
+| ![Ember](docs/screenshots/threados/theme-ember.png) Ember · Amber | ![Glacier](docs/screenshots/threados/theme-glacier.png) Glacier · Orchid | ![Compact](docs/screenshots/threados/compact-1024.png) Compact 1024×768 layout |
+
+Aurora · Sky is the default — see the hero shot at the top.
+
+</details>
+
+<details>
+<summary><b>🪟 Electron session</b> — the real desktop app</summary>
+<br>
+
+| | |
+|:--:|:--:|
+| ![Electron](docs/screenshots/threados/electron.png) Thread OS in Electron | ![Electron Browser](docs/screenshots/threados/electron-browser.png) github.com inside the in-app Browser |
+
+</details>
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|:--|:--|
+| `Alt+Space` | Open / close the launcher from anywhere |
+| `↑` `↓` `Enter` `Esc` | Move, open, close in the launcher |
+| `Alt+Tab` | Cycle open windows |
+| `Esc` | Close launcher, Riff menu, or the widget drawer |
+| `Space` (Focus active) | Start / pause the focus timer |
+| `Tab` (Terminal) | Complete commands and file names |
+| `↑` `↓` (Terminal) | Walk command history |
+| `Ctrl+L` (Terminal) | Clear the screen |
 
 ## Run the desktop now
 
-You need Node.js 20 or newer, npm, and a Linux x86_64 desktop session (X11 or Wayland). The Electron session needs a display server, like any desktop app.
+You need Node.js 20+ and npm. The Electron session needs a display server (X11/Wayland on Linux; Windows and macOS work for development).
 
 ```bash
 npm ci
-npm run electron
+npm run electron        # the real desktop app
 ```
 
-`npm ci` downloads the Electron runtime. If it is missing after install, run `node node_modules/electron/install.js`.
-
-You can also preview the same desktop in a normal web browser:
+Or preview the same desktop in any browser:
 
 ```bash
-npm start
-# open http://localhost:3000
+npm start               # open http://localhost:3000
 ```
 
-The web preview runs the full desktop and all apps. Two things differ:
+The web preview runs the full desktop and all apps. Two differences:
 
-- The Browser opens sites in a **new browser tab**, because a normal web page cannot embed other sites. The Electron session embeds pages inside the Browser window.
+- The Browser opens sites in a **new tab** (a normal web page cannot embed other sites). Electron embeds them in the window.
 - The power menu appears only in the Thread OS system session.
 
-Your data lives in plain folders on your computer:
+Your data lives in plain folders:
 
 | What | Default location | Override |
 |:--|:--|:--|
-| Preferences, notes, projects, recent items, activity | `~/.local/share/threados` | `THREADOS_DATA_DIR` |
+| Preferences, notes, projects, recent, activity, focus sessions | `~/.local/share/threados` | `THREADOS_DATA_DIR` |
 | Files shown in the Files app | `~/ThreadOS` | `THREADOS_FILES_DIR` |
-| Electron browser data (cookies, site storage) | Electron's app data folder | `THREADOS_USER_DATA_DIR` |
+| Electron browser data | Electron's app data folder | `THREADOS_USER_DATA_DIR` |
 
-See [BUILD.md](BUILD.md) for setup details and test commands, and [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for how to use the desktop.
+See [BUILD.md](BUILD.md) for setup and test commands, and the [user guide](docs/USER_GUIDE.md) for the full tour.
 
 ## Build the bootable OS image
 
-The `os/` folder contains a complete Debian 12 live-build setup. It packs this desktop and the Electron runtime into a bootable ISO that starts Xorg and opens Thread OS in kiosk mode. The image supports BIOS and UEFI boot and can keep your data on a labeled ext4 volume.
+The `os/` folder is a complete Debian 12 live-build kit: it packs this desktop and Electron into a bootable ISO that
+starts Xorg and opens Thread OS in kiosk mode. BIOS + UEFI, with optional persistence on a labeled ext4 volume.
 
 ```bash
 npm ci
-npm run build:iso          # uses Docker when available, otherwise sudo + live-build
-os/run-qemu.sh             # boot the ISO in QEMU with a persistent data disk
+npm run build:iso       # Docker when available, otherwise sudo + live-build
+os/run-qemu.sh          # boot the ISO in QEMU with a persistent data disk
 ```
 
-Read [os/README.md](os/README.md) before you build. It explains the requirements, the persistence disk, recovery consoles, and the limits.
+Read [os/README.md](os/README.md) first — requirements, persistence, recovery consoles, and limits.
 
-> **Status of the OS image:** the build scripts are written, but this environment could not run them: it had no Docker daemon, no root access to install live-build, and no QEMU. **The ISO build and a real VM boot have not been verified yet.** The first run on a Docker host or a Debian/Ubuntu host with root may need small fixes. The desktop, server, and Electron session were tested directly and do pass.
+> **Honest status:** the build scripts are written but this environment had no Docker daemon, no root for live-build,
+> and no QEMU. **The ISO build and a real VM boot have not been verified.** The desktop, server, and Electron session
+> were tested directly and pass.
 
 ## Tests and what was checked
 
 ```bash
-npm test              # backend and storage tests
-npm run test:ui       # real desktop in headless Chromium
-npm run test:electron # real Electron session; needs a display (or Xvfb)
-npm run screenshots   # capture the README gallery from the real desktop
+npm test                # backend and storage tests (Node test runner)
+npm run test:ui         # real desktop in headless Chromium (Playwright)
+npm run test:electron   # real Electron session
+npm run screenshots     # regenerate the whole README gallery
 ```
 
 | Check | Result in this build |
 |:--|:--|
-| `npm test` | **9 of 9 pass.** Static shell, CSP, API validation, notes, sandboxed files, projects, recent/activity, live system readings, and data surviving a service restart. |
-| `npm run test:ui` | **All 11 groups pass.** Boot, launcher, calculator, window focus/drag/resize/maximize/minimize, Notes save + reload, Files create/save, Settings, Monitor, Riff menu/drag/hide, Browser targets, Workspace, keyboard shortcuts, and zero page errors. |
-| `npm run test:electron` | **All 4 groups pass.** Preload bridge, isolated renderer, embedded `<webview>`, clean browser user agent, and pop-up links staying inside the same Browser window. Run under Xvfb on a headless host. |
-| `npm run screenshots` | **21 images captured.** Real desktop scenes with sample notes, projects, files, recent items, activity, all four wallpapers, all four accents, every Settings pane, and the compact layout. Zero page or console errors. |
-| Layout review | Screenshots reviewed at 1440×900. Layouts at 1024×768 and 1280×720 were also opened and checked: no horizontal overflow, windows fit above the taskbar. |
-| OS helpers | Shell syntax checked. `os/make-data-disk.sh` created a 256 MB ext4 image with label `THREADOS-DATA` and `blkid` read it back. |
-| Not verified | ISO build, VM boot, real hardware boot, disk install, Wi-Fi setup, GPU acceleration, audio, and suspend. |
-
-A separate Electron run loaded `https://example.com/` and `https://www.google.com/` inside the embedded Browser and confirmed the webview user agent looks like plain Chromium. Google showed its French cookie-consent page in this datacenter. Google can also send automated or datacenter IP addresses to its anti-bot page; that comes from Google, not Thread OS.
+| `npm test` | **11 of 11 pass.** Shell + CSP, preferences validation, notes CRUD, sandboxed files (incl. root-level saves), projects, recent/activity, **focus session validation and totals**, **global search with snippets**, live system readings, restart persistence. |
+| `npm run test:ui` | **All 15 groups pass.** Boot, launcher math + global search, Calculator, window drag/resize/maximize/minimize, Notes save + reload, Files create/save, Settings (all panes, **Ember/Glacier + Amber/Orchid**), Monitor, Riff menu/drag/hide, Browser targets, Workspace, **Terminal commands on real files**, **Focus start/pause/reset/history**, keyboard shortcuts, zero page errors. |
+| `npm run test:electron` | **All 4 groups pass.** Preload bridge, isolated renderer, embedded `<webview>`, clean user agent, pop-ups staying inside the Browser window. |
+| `npm run screenshots` | **27 images captured** with sample notes, projects, files, focus sessions, all six wallpapers and accents, every Settings pane, Terminal, Focus, global search, and the compact layout. Zero page or console errors. |
+| Layout review | 1440×900, 1024×768, and 1280×720 checked: no horizontal overflow, windows fit above the taskbar. |
+| OS helpers | Shell syntax checked; `os/make-data-disk.sh` produced a labeled ext4 image verified with `blkid`. |
+| Not verified | ISO build, VM boot, real hardware, disk install, Wi-Fi GUI, GPU acceleration, audio, suspend. |
 
 ## Project layout
 
 ```text
 electron/            Electron main process and safe preload bridge
-server/              Zero-dependency local service: API, storage, files, system readings
-  index.js           HTTP server, static files, CSP, API routes
-  store.js           Preferences, notes, recent items, activity, projects
-  files.js           Sandboxed file service
+server/              Zero-dependency local service
+  index.js           HTTP server, static files, CSP, API routes (incl. /api/search, /api/focus)
+  store.js           Preferences, notes, projects, recent, activity, focus sessions, global search
+  files.js           Sandboxed file service with content search
   system.js          Real CPU, memory, uptime, and network sampling
-desktop/             Desktop user interface (plain ES modules, CSS, SVG, fonts)
+desktop/             Plain ES modules, CSS, SVG, fonts
   index.html         Shell markup, boot screen, Riff artwork
-  css/               Design tokens, shell, windows, apps, mascot, responsive rules
+  css/               tokens, base, shell, windows, apps, mascot, responsive
   js/main.js         Boot, polling, taskbar, shortcuts, shared state
   js/window-manager.js
-  js/apps/           browser, files, notes, settings, calculator, monitor
-  js/hub.js, mascot.js, launcher.js, charts.js, icons.js, ui.js, api.js, config.js
-  assets/            Thread OS logo, Riff SVG, Inter and Space Grotesk fonts
+  js/launcher.js     Global search + safe inline math (recursive-descent parser, no eval)
+  js/apps/           browser, files, notes, calculator, terminal, focus, monitor, settings
+  js/hub.js, mascot.js, charts.js, icons.js, ui.js, api.js, config.js
 tests/               API test, UI test, Electron test, screenshot gallery
 os/                  Debian live image build kit, session scripts, QEMU runner
-docs/                User guide and screenshots (threados/ holds the README gallery)
+docs/                User guide, architecture, interactive showcase, screenshots
 ```
 
 ## Status and limits
 
-**Thread OS desktop (tested):**
+**Desktop (tested):** all features above work with real data. The Browser has no tabs/bookmarks/downloads/extensions.
+Files has no image viewer; text editing is capped at 256 KB per file. Notes are plain text, no sync. One window per app;
+positions are not restored after restart. English only.
 
-- All core desktop features listed above work and use real data. Nothing is simulated.
-- The Browser uses Electron's embedded Chromium webview. Pages are real websites. Tab management, bookmarks, downloads, extensions, and password storage are not included. The "open in system browser" button needs a default browser on the host.
-- Files browses images but has no image viewer or editor. Text editing is limited to 256 KB per file.
-- Notes and rich text are plain text only. There is no sync or sharing.
-- One window per app. Window positions are not restored after restart.
-- The desktop is English-only.
-
-**Operating system layer (not yet verified):**
-
-- **No disk installer.** The live image runs from an ISO or USB drive. It does not install itself to an internal disk yet. A labeled `THREADOS-DATA` partition keeps files, notes, preferences, and browser data between boots.
-- **Kiosk runs as root.** There is no login screen, user account, lock screen, or disk encryption. This is a single-user live session.
-- **Wi-Fi has no graphical setup.** Wired DHCP works. Wi-Fi firmware and NetworkManager are included, but you must connect with `nmcli` from a recovery console.
-- **Software rendering by default** so virtual machines work. GPU acceleration, audio, suspend, printers, Bluetooth, and multi-monitor setup are not configured.
-- **No updates yet.** Rebuild the image to update Thread OS.
-
-See [os/README.md](os/README.md) for the full list.
+**OS layer (not yet verified):** no disk installer; kiosk runs as root with no login/lock screen; Wi-Fi via `nmcli` only;
+software rendering by default; no updates mechanism yet. Full list in [os/README.md](os/README.md).
 
 ## Documentation
 
-- [BUILD.md](BUILD.md) — install dependencies, run, test, build the image
-- [INSTALL.md](INSTALL.md) — run as a desktop session, boot in a VM, write a USB drive, persistence, recovery
-- [ARCHITECTURE.md](ARCHITECTURE.md) — how the desktop, server, Electron wrapper, and OS layer fit together
+- [BUILD.md](BUILD.md) — install, run, test, build
+- [INSTALL.md](INSTALL.md) — desktop session, VM, USB, persistence, recovery
+- [ARCHITECTURE.md](ARCHITECTURE.md) — how the pieces fit together
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — desktop tour, apps, Riff, settings, shortcuts
+- [docs/showcase/index.html](docs/showcase/index.html) — interactive screenshot tour (open locally)
 - [os/README.md](os/README.md) — live image build, QEMU, persistence, limits
 - [tests/README.md](tests/README.md) — what each test covers
 
 ## Legacy v1.5 kernel
 
-This repository used to hold a small text-mode i686 kernel with a VGA shell and TUI demos. That code remains under `kernel/`, `boot/`, `bootloader/`, `scripts/`, `iso/`, `Makefile`, and old docs such as `docs/ARCHITECTURE.md`, `docs/screenshot_*.png`, `README.ru.md`, `README.de.md`, `README.az.md`, `ROADMAP.md`, and `CONTRIBUTING.md`. It cannot run a graphical desktop or a real web browser, so the current Thread OS is built on Debian Linux with Electron instead. The legacy files are not used by Thread OS and are kept as history.
+This repository used to hold a small text-mode i686 kernel with a VGA shell and TUI demos. That code remains under
+`kernel/`, `boot/`, `bootloader/`, `scripts/`, `iso/`, `Makefile`, and old docs (`README.ru.md`, `README.de.md`,
+`README.az.md`, `ROADMAP.md`, `docs/screenshot_*.png`). It cannot run a graphical desktop, so the current Thread OS is
+built on Debian Linux with Electron instead. The legacy files are kept as history.
 
 ## License
 

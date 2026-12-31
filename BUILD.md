@@ -97,8 +97,10 @@ Uses Node's built-in test runner on a temporary data folder and file folder. No 
 5. Files sandbox, folder/file create, text save, rename, conflict, delete, and root protection.
 6. Projects make real folders with starter files; invalid names, duplicates, and deletion.
 7. Recent items, duplicate handling, clearing recent and activity, workspace counts.
-8. Live system endpoint shape and ranges.
-9. A second service instance restarting on the same folders still sees saved preferences, notes, files, and projects.
+8. Focus sessions validate whole-minute input, log totals and today's stats, record activity, and clear.
+9. Global search finds notes, files, and projects with snippets, validates empty queries, and returns zero for no matches.
+10. Live system endpoint shape and ranges.
+11. A second service instance restarting on the same folders still sees saved preferences, notes, files, and projects.
 
 ### Desktop UI test — `npm run test:ui`
 
@@ -111,10 +113,14 @@ Starts a private server on a random port with temporary folders, launches headle
 5. Files creates `Documents/journey.md`, saves text, checks the file on disk through the API, and checks the activity log.
 6. Settings changes wallpaper and accent, checks that the swatches and accent circles render with colour, toggles motion and Riff, moves Riff's X slider, unpins and re-pins Calculator, and checks system facts and storage paths.
 7. System Monitor shows live CPU, memory, uptime, cores, facts, a graph, and a growing sample count.
-8. Riff opens the quick menu with all seven shortcuts, drags to a new position, saves it, hides from the rail, and returns.
+8. Riff opens the quick menu with all nine shortcuts, drags to a new position, saves it, hides from the rail, and returns.
 9. Browser sends a Google search, GitHub quick link, and typed domain to `window.open` with the right URLs; Riff's Google shortcut does the same. The test replaces `window.open` with a recorder so it runs without pop-ups or internet.
 10. Workspace creates `UI Study`, verifies `README.md` and `notes.md` exist in its folder, and checks Recent and Activity.
-11. `Alt+Space` opens the launcher, `Escape` closes it, and there are no page or console errors.
+11. Launcher answers `12*(3+4)` inline and searches notes, files, and projects for "Welcome".
+12. Terminal runs `calc`, `pwd`, `mkdir`, `write`, `cat`, `ls`, and `theme` on real files, rejects unknown commands, and exits.
+13. Focus starts, pauses, and resets a 15-minute block and shows a saved session's stats and history.
+14. Settings applies the Ember and Glacier wallpapers with the Amber and Orchid accents, then restores Aurora/Sky.
+15. `Alt+Space` opens the launcher, `Escape` closes it, and there are no page or console errors.
 
 Screenshots are written to `docs/screenshots/threados/`.
 
@@ -140,7 +146,7 @@ Xvfb needs `xauth` and XKB data. Without `DISPLAY` or `WAYLAND_DISPLAY`, the tes
 
 ### Screenshot gallery — `npm run screenshots`
 
-Captures the 21 browser-preview images used in the README. The script starts a private server with temporary folders, fills them with sample notes, projects, files, recent items, and activity, then drives the real desktop in headless Chromium at 1440×900. It covers the launcher, Calculator, Notes, Files with its editor, Workspace tabs, System Monitor, Browser, Riff's quick menu, a multitasking window layout, every Settings pane, the three alternate themes, and a 1024×768 compact layout. `electron.png` comes from `npm run test:electron`; `electron-browser.png` is a manual screenshot of github.com loaded in the Electron Browser. Run this script after `npm run test:ui` so the README images keep the sample content.
+Captures the 27 browser-preview images used in the README. The script starts a private server with temporary folders, fills them with sample notes, projects, files, focus sessions, recent items, and activity, then drives the real desktop in headless Chromium at 1440×900. It covers the launcher (apps, inline math, global search), Calculator, Notes, Files with its editor, Workspace tabs, System Monitor, Browser, Terminal, Focus, Riff's quick menu, a multitasking window layout, every Settings pane, all six wallpapers with their accents, and a 1024×768 compact layout. `electron.png` comes from `npm run test:electron`; `electron-browser.png` is a manual screenshot of github.com loaded in the Electron Browser. Run this script after `npm run test:ui` so the README images keep the sample content.
 
 ## 3. Build the bootable live image
 

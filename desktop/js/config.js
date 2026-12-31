@@ -47,6 +47,26 @@ export const APPS = {
     minWidth: 310,
     minHeight: 450
   },
+  terminal: {
+    name: 'Terminal',
+    tagline: 'Thread Shell command line',
+    icon: 'terminal',
+    window: true,
+    width: 760,
+    height: 480,
+    minWidth: 520,
+    minHeight: 340
+  },
+  focus: {
+    name: 'Focus',
+    tagline: 'Pomodoro timer and session log',
+    icon: 'timer',
+    window: true,
+    width: 520,
+    height: 670,
+    minWidth: 420,
+    minHeight: 480
+  },
   monitor: {
     name: 'System Monitor',
     tagline: 'Live CPU, memory, and network',
@@ -69,21 +89,25 @@ export const APPS = {
   }
 };
 
-export const PINNABLE_APPS = ['browser', 'files', 'notes', 'calculator', 'monitor', 'settings'];
-export const LAUNCHER_ORDER = ['workspace', 'browser', 'files', 'notes', 'calculator', 'monitor', 'settings'];
+export const PINNABLE_APPS = ['browser', 'files', 'notes', 'calculator', 'monitor', 'focus', 'terminal', 'settings'];
+export const LAUNCHER_ORDER = ['workspace', 'browser', 'files', 'notes', 'calculator', 'terminal', 'focus', 'monitor', 'settings'];
 
 export const WALLPAPERS = [
   { id: 'aurora', name: 'Aurora' },
   { id: 'midnight', name: 'Midnight' },
   { id: 'nebula', name: 'Nebula' },
-  { id: 'graphite', name: 'Graphite' }
+  { id: 'graphite', name: 'Graphite' },
+  { id: 'ember', name: 'Ember' },
+  { id: 'glacier', name: 'Glacier' }
 ];
 
 export const ACCENTS = [
   { id: 'sky', name: 'Sky', color: '#7cc8ff' },
   { id: 'violet', name: 'Violet', color: '#b4a1ff' },
   { id: 'mint', name: 'Mint', color: '#74e6c0' },
-  { id: 'rose', name: 'Rose', color: '#ff9ab8' }
+  { id: 'rose', name: 'Rose', color: '#ff9ab8' },
+  { id: 'amber', name: 'Amber', color: '#ffc46b' },
+  { id: 'orchid', name: 'Orchid', color: '#f08cff' }
 ];
 
 export const DEFAULT_PREFERENCES = {
@@ -101,6 +125,8 @@ export const PET_ACTIONS = [
   { id: 'files', label: 'Files', icon: 'folder' },
   { id: 'notes', label: 'Notes', icon: 'note' },
   { id: 'calculator', label: 'Calculator', icon: 'calculator' },
+  { id: 'terminal', label: 'Terminal', icon: 'terminal' },
+  { id: 'focus', label: 'Focus', icon: 'timer' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
   { id: 'monitor', label: 'Monitor', icon: 'monitor' }
 ];

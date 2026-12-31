@@ -244,6 +244,16 @@ export function createThreadServer(options = {}) {
       if (method === 'DELETE') return sendJson(res, 200, store.clearActivity());
       throw new HttpError(405, 'Method not allowed.');
     }
+    if (pathname === '/api/search') {
+      if (method === 'GET') return sendJson(res, 200, store.searchAll(url.searchParams.get('q') || ''));
+      throw new HttpError(405, 'Method not allowed.');
+    }
+    if (pathname === '/api/focus') {
+      if (method === 'GET') return sendJson(res, 200, store.focusState());
+      if (method === 'POST') return sendJson(res, 201, store.addFocus(await readJsonBody(req)));
+      if (method === 'DELETE') return sendJson(res, 200, store.clearFocus());
+      throw new HttpError(405, 'Method not allowed.');
+    }
 
     throw new HttpError(404, 'API route not found.');
   }

@@ -135,7 +135,7 @@ try {
     assert.match(await page.locator('#sideCpuGraph').innerHTML(), /<svg/);
     assert.match(await page.locator('#sideRam').textContent(), /^\d+%$/);
     assert.match(await page.locator('#netLabel').textContent(), /Online|Connected|Offline|No internet/);
-    assert.equal(await page.locator('#tbPinned .tb-app').count(), 6);
+    assert.equal(await page.locator('#tbPinned .tb-app').count(), 8);
     assert.ok((await page.locator('.project-card h3').allTextContents()).includes('Welcome'));
     assert.equal(await page.locator('.rail-btn').count() >= 6, true);
     await page.screenshot({ path: path.join(SHOTS, 'desktop.png'), animations: 'disabled' });
@@ -335,12 +335,12 @@ try {
 
     await page.locator('.window[data-app="settings"] [data-stab="taskbar"]').click();
     await page.waitForSelector('.window[data-app="settings"] [data-spane="taskbar"]:not([hidden])');
-    assert.equal(await page.locator('.pin-row').count(), 6);
+    assert.equal(await page.locator('.pin-row').count(), 8);
     await page.locator('[data-pin-toggle="calculator"]').click();
-    await page.waitForFunction(() => document.querySelectorAll('#tbPinned .tb-app').length === 5);
+    await page.waitForFunction(() => document.querySelectorAll('#tbPinned .tb-app').length === 7);
     assert.ok(!(await getPrefs(base)).pinnedApps.includes('calculator'));
     await page.locator('[data-pin-toggle="calculator"]').click();
-    await page.waitForFunction(() => document.querySelectorAll('#tbPinned .tb-app').length === 6);
+    await page.waitForFunction(() => document.querySelectorAll('#tbPinned .tb-app').length === 8);
     assert.ok((await getPrefs(base)).pinnedApps.includes('calculator'));
 
     await page.locator('.window[data-app="settings"] [data-stab="system"]').click();
@@ -381,8 +381,8 @@ try {
     await page.locator('#raccoon').click();
     await page.waitForSelector('#raccoonMenu:not([hidden])');
     const labels = (await page.locator('#raccoonMenu .pet-item').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
-    assert.equal(labels.length, 7);
-    for (const needed of ['Google', 'Browser', 'Files', 'Notes', 'Calculator', 'Settings', 'Monitor']) {
+    assert.equal(labels.length, 9);
+    for (const needed of ['Google', 'Browser', 'Files', 'Notes', 'Calculator', 'Terminal', 'Focus', 'Settings', 'Monitor']) {
       assert.ok(labels.some((label) => label.includes(needed)), `quick menu should include ${needed}`);
     }
     assert.ok(await page.locator('#raccoonMenu .pet-menu-head img').getAttribute('src').then((src) => src.includes('raccoon.svg')));
@@ -469,6 +469,115 @@ try {
     await page.waitForSelector('.hub-panel[data-panel="projects"]:not([hidden])');
     await sleep(250);
     await page.screenshot({ path: path.join(SHOTS, 'workspace.png'), animations: 'disabled' });
+  });
+
+  await step('Launcher answers math inline and searches notes, files, and projects', async () => {
+    await page.keyboard.press('Alt+Space');
+    await page.waitForSelector('#launcher:not([hidden])');
+    await page.locator('#launcherSearch').fill('12*(3+4)');
+    await page.waitForSelector('#launcherHits .launcher-hit[data-kind="calc"]');
+    assert.equal((await page.locator('.launcher-hit[data-kind="calc"] strong').textContent()).trim(), '84');
+    assert.match(await page.locator('#launcherHits').textContent(), /Instant answer/);
+
+    await page.locator('#launcherSearch').fill('Welcome');
+    await page.waitForSelector('#launcherHits .launcher-hit[data-kind="note"]', { timeout: 6000 });
+    await page.waitForSelector('#launcherHits .launcher-hit[data-kind="file"]');
+    await page.waitForSelector('#launcherHits .launcher-hit[data-kind="project"]');
+    assert.match(await page.locator('#launcherHits .launcher-hit[data-kind="note"] strong').first().textContent(), /Welcome/);
+    await page.screenshot({ path: path.join(SHOTS, 'launcher-search.png'), animations: 'disabled' });
+    await page.locator('#launcherSearch').press('Escape');
+    await page.waitForSelector('#launcher', { state: 'hidden' });
+  });
+
+  await step('Terminal runs real file, math, and theme commands', async () => {
+    await openFromRail('terminal');
+    await page.waitForSelector('.window[data-app="terminal"] .term-app');
+    const runCommand = async (line, expected) => {
+      await page.locator('#termInput').fill(line);
+      await page.locator('#termInput').press('Enter');
+      if (expected) {
+        await page.waitForFunction((text) => document.querySelector('#termLines')?.textContent.includes(text), expected, { timeout: 6000 });
+      }
+      await sleep(160);
+    };
+    await runCommand('calc (12+8)*4', '(12+8)*4 = 80');
+    await runCommand('pwd', '~/ThreadOS');
+    await runCommand('mkdir demo-notes', 'Created folder ~/ThreadOS/demo-notes');
+    await runCommand('write hello.txt hello from the shell', 'Saved ~/ThreadOS/hello.txt');
+    await runCommand('cat hello.txt', 'hello from the shell');
+    await runCommand('ls', 'demo-notes/');
+    await runCommand('theme ember amber', 'Theme set to ember · amber');
+    const themed = await getPrefs(base);
+    assert.equal(themed.wallpaper, 'ember');
+    assert.equal(themed.accent, 'amber');
+    await runCommand('nonsense-command', 'thread: command not found: nonsense-command');
+    await runCommand('theme aurora sky', 'Theme set to aurora · sky');
+    const listing = (await apiJson(base, '/api/files')).body.entries.map((entry) => entry.name);
+    assert.ok(listing.includes('demo-notes'), 'mkdir should create a real folder');
+    assert.ok(listing.includes('hello.txt'), 'write should create a real file');
+    await page.screenshot({ path: path.join(SHOTS, 'terminal.png'), animations: 'disabled' });
+    await runCommand('exit');
+    await page.waitForSelector('.window[data-app="terminal"]', { state: 'detached' });
+  });
+
+  await step('Focus timer starts, pauses, resets, and shows saved sessions', async () => {
+    const seeded = await apiJson(base, '/api/focus', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minutes: 45, label: 'Deep work block' })
+    });
+    assert.equal(seeded.status, 201);
+
+    await openFromRail('focus');
+    await page.waitForSelector('.window[data-app="focus"] .focus-app');
+    await page.waitForFunction(() => document.querySelector('#focusHistory')?.textContent.includes('Deep work block'), null, { timeout: 6000 });
+    assert.match(await page.locator('#focusToday').textContent(), /1 session · 45 min/);
+    assert.match(await page.locator('#focusTotal').textContent(), /1 session · 45 min/);
+
+    await page.locator('[data-focus-minutes="15"]').click();
+    assert.equal(await page.locator('#focusClock').textContent(), '15:00');
+    await page.locator('#focusTask').fill('Writing the README');
+    await page.locator('#focusToggle').click();
+    await page.waitForFunction(() => document.querySelector('#focusStatus')?.dataset.state === 'running');
+    assert.match(await page.locator('#focusToggle').textContent(), /Pause/);
+    await sleep(1150);
+    assert.notEqual(await page.locator('#focusClock').textContent(), '15:00');
+    await page.screenshot({ path: path.join(SHOTS, 'focus.png'), animations: 'disabled' });
+
+    await page.locator('#focusToggle').click();
+    await page.waitForFunction(() => document.querySelector('#focusStatus')?.dataset.state === 'paused');
+    assert.match(await page.locator('#focusToggle').textContent(), /Resume/);
+    await page.locator('#focusReset').click();
+    await page.waitForFunction(() => document.querySelector('#focusStatus')?.dataset.state === 'idle');
+    assert.equal(await page.locator('#focusClock').textContent(), '15:00');
+    await closeWindow('focus');
+  });
+
+  await step('Settings applies the Ember and Glacier themes with the new accents', async () => {
+    await openFromRail('settings');
+    await page.waitForSelector('.window[data-app="settings"] .wallpaper-option');
+    assert.equal(await page.locator('[data-wallpaper-choice="ember"]').count(), 1);
+    assert.equal(await page.locator('[data-wallpaper-choice="glacier"]').count(), 1);
+    assert.equal(await page.locator('[data-accent-choice="amber"]').count(), 1);
+    assert.equal(await page.locator('[data-accent-choice="orchid"]').count(), 1);
+    await page.locator('[data-wallpaper-choice="ember"]').click();
+    await page.waitForFunction(() => document.body.dataset.wallpaper === 'ember');
+    await page.locator('[data-accent-choice="amber"]').click();
+    await page.waitForFunction(() => document.body.dataset.accent === 'amber');
+    await page.locator('[data-wallpaper-choice="glacier"]').click();
+    await page.waitForFunction(() => document.body.dataset.wallpaper === 'glacier');
+    await page.locator('[data-accent-choice="orchid"]').click();
+    await page.waitForFunction(() => document.body.dataset.accent === 'orchid');
+    const orchid = await page.locator('[data-accent-choice="orchid"]').evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.equal(orchid, 'rgb(240, 140, 255)');
+    const prefs = await getPrefs(base);
+    assert.equal(prefs.wallpaper, 'glacier');
+    assert.equal(prefs.accent, 'orchid');
+    await page.locator('[data-wallpaper-choice="aurora"]').click();
+    await page.waitForFunction(() => document.body.dataset.wallpaper === 'aurora');
+    await page.locator('[data-accent-choice="sky"]').click();
+    await page.waitForFunction(() => document.body.dataset.accent === 'sky');
+    await closeWindow('settings');
   });
 
   await step('keyboard shortcuts open and close the launcher, and no page errors occurred', async () => {

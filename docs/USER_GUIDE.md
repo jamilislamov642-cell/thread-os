@@ -18,7 +18,7 @@ Thread OS opens straight into the desktop. You do not need a terminal for daily 
 
 Riff the raccoon floats on the desktop. By default Riff sits in the lower-right area, clear of the taskbar.
 
-- **Top bar (left rail):** logo/launcher button at the top, then Workspace, Browser, Files, Notes, Calculator, System Monitor, and Settings. A paw button at the bottom hides or shows Riff.
+- **Top bar (left rail):** logo/launcher button at the top, then Workspace, Browser, Files, Notes, Calculator, Terminal, Focus, System Monitor, and Settings. A paw button at the bottom hides or shows Riff.
 - **Workspace:** the central hub. It stays behind app windows. Click its rail icon to minimize open apps and return to it.
 - **Right column:** Quick note (saves as you type, up to 4,000 characters) and System activity. On narrower windows the column becomes a slide-out drawer, opened by the taskbar's panel button.
 - **Bottom taskbar:** launcher button, pinned apps, running apps that are not pinned, a widgets button on narrow screens, network state, a CPU sparkline, and the time and date. Click the time/network area to open System Monitor.
@@ -27,11 +27,13 @@ Riff the raccoon floats on the desktop. By default Riff sits in the lower-right 
 
 - Click the **Thread logo** in the rail or the **launcher button** on the taskbar, or press `Alt+Space`.
 - Type part of an app name or description, for example `calc` or `notes`.
+- The launcher also searches your **notes, files, and projects** across the whole workspace, and shows grouped results under Notes, Files, and Projects. Click a result to open it in the right app.
+- Type a math expression such as `12*(3+4)` for an **instant answer**; press Enter or click it to copy the result to the clipboard. The parser supports `+ - * / ^ ( )` and never uses `eval`.
 - Use `↑` and `↓` to pick, then press `Enter`.
 - Press `Esc` or click outside to close the launcher.
 - Single-click icons in the rail or taskbar to open or focus an app.
 
-The launcher searches these apps: Workspace, Browser, Files, Notes, Calculator, System Monitor, and Settings.
+The launcher lists these apps: Workspace, Browser, Files, Notes, Calculator, Terminal, Focus, System Monitor, and Settings.
 
 ## Windows
 
@@ -70,7 +72,7 @@ The left column also shows counts for Local files and Saved notes. They link to 
 
 Riff is a small floating companion drawn in gray, charcoal, and blue with a dark eye mask.
 
-- **Click Riff** to open the quick menu: Google, Browser, Files, Notes, Calculator, Settings, and Monitor. Each opens the real app. Google opens Browser at `https://www.google.com/`.
+- **Click Riff** to open the quick menu: Google, Browser, Files, Notes, Calculator, Terminal, Focus, Settings, and Monitor. Each opens the real app. Google opens Browser at `https://www.google.com/`.
 - **Drag Riff** to move. Riff stays inside the desktop and the new position is saved.
 - **Keyboard:** press `Tab` until Riff has focus, then `Enter` or `Space` to open or close the menu. `Esc` closes the menu.
 - **Hide or show:** open the menu and choose **Tuck away**, click the paw button at the bottom of the rail, or use **Settings → Riff → Show Riff on the desktop**. The rail paw and Settings switch bring Riff back.
@@ -118,9 +120,9 @@ Riff floats above app windows so the shortcuts stay one click away. Move Riff so
 
 Settings has four tabs. Every change saves to `preferences.json` right away.
 
-- **Appearance:** choose wallpaper (Aurora, Midnight, Nebula, Graphite) and accent colour (Sky, Violet, Mint, Rose). The preview updates at once. Turn **Desktop animations** off to stop window transitions and Riff's bob/blink, and to reduce glow effects.
+- **Appearance:** choose wallpaper (Aurora, Midnight, Nebula, Graphite, Ember, Glacier) and accent colour (Sky, Violet, Mint, Rose, Amber, Orchid). The preview updates at once. Turn **Desktop animations** off to stop window transitions and Riff's bob/blink, and to reduce glow effects.
 - **Riff:** turn Riff on or off, drag the X and Y sliders to fine-tune position, or click **Reset to bottom right**. The switches use the saved position immediately.
-- **Taskbar:** six apps can be pinned: Browser, Files, Notes, Calculator, System Monitor, and Settings. Use the arrows to reorder pinned apps and the switch to pin or unpin each one. Unpinned running apps still show in the open-window area of the taskbar.
+- **Taskbar:** eight apps can be pinned: Browser, Files, Notes, Calculator, System Monitor, Focus, Terminal, and Settings. Use the arrows to reorder pinned apps and the switch to pin or unpin each one. Unpinned running apps still show in the open-window area of the taskbar.
 - **System:** eight live facts about this computer (Thread OS version, operating system, architecture, hostname, processor, memory, kernel, desktop session uptime) plus the real storage paths. Buttons open Files and System Monitor.
 
 ### Calculator
@@ -129,6 +131,28 @@ Settings has four tabs. Every change saves to `preferences.json` right away.
 - `AC` or `Esc` clears everything. `±` changes the sign. `%` divides the current number by 100.
 - Dividing by zero shows **Error** and "Cannot divide by zero". Press any digit, `AC`, or `Esc` to recover.
 - The display groups thousands and shows a short history line above the current value.
+
+### Terminal
+
+Thread Shell is a safe command line that works on your real, sandboxed files in `~/ThreadOS`. It does not run host OS commands.
+
+- Type `help` and press Enter to list every command.
+- File commands: `pwd`, `ls [path]`, `cd [path]`, `cat <file>`, `mkdir <name>`, `touch <name>`, `write <file> <text>`, `rm <path>` (asks first). Paths are locked inside the Files folder.
+- Workspace commands: `notes`, `note <title>`, `projects`, `search <words>`.
+- Utilities: `calc <expression>` (same safe parser as the launcher), `open <app>`, `theme <wallpaper> [accent]`, `neofetch`, `uptime`, `whoami`, `date`, `echo`, `history`, `about`, `clear`, `exit`.
+- **Tab** completes command names and file names. **↑ / ↓** walk command history. **Ctrl+L** clears the screen.
+- Every create, save, and delete is written to disk and appears in Workspace → Activity.
+
+### Focus
+
+A pomodoro timer that keeps a real log of finished blocks.
+
+- Pick a block: **15, 25, 45, or 60 minutes**. Optionally type what you are working on.
+- Click **Start focus** (or press **Space** while the window is active) to run. The ring fills as time passes and the window title shows the countdown.
+- **Pause** and **Resume** keep your place; **Reset** returns to the full block.
+- When a block finishes, a gentle chime plays, a toast confirms it, and the session is saved automatically.
+- **Today** and **All time** show session counts and minutes; **Recent sessions** lists your finished blocks. The trash button clears the history after a confirmation.
+- The timer keeps running if you close and reopen the Focus window during the same desktop session.
 
 ### System Monitor
 
@@ -153,6 +177,10 @@ Settings has four tabs. Every change saves to `preferences.json` right away.
 | `Tab` | Move focus. Every button, field, and window control is reachable. |
 | `Enter` / `Space` | Activate a focused button; on Riff, toggle the quick menu |
 | `↑` / `↓` / `Home` / `End` | Move through launcher results |
+| `Space` | Start or pause the Focus timer while that window is active |
+| `Tab` (Terminal) | Complete command and file names |
+| `↑` / `↓` (Terminal) | Walk command history |
+| `Ctrl+L` (Terminal) | Clear the terminal screen |
 | `←` / `→` / `Home` / `End` | Move between Workspace tabs when a tab has focus |
 | `Ctrl+S` / `Cmd+S` | Save in Files preview or Notes while that window is active |
 | Calculator keys | Digits, operators, `Enter`, `Backspace`, `Esc`, `%`, `.` while Calculator is active |

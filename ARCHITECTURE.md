@@ -49,8 +49,8 @@ The result is a distinctive Thread OS experience on top of a reliable base. The 
 | File | Role |
 |:--|:--|
 | `server/index.js` | Routing, static files, request limits, error mapping, CSP header, server lifecycle |
-| `server/store.js` | Preferences, notes, recent items, activity, projects, workspace summary |
-| `server/files.js` | Sandboxed file service: list, read, write, mkdir, create file, rename, delete, count |
+| `server/store.js` | Preferences, notes, recent items, activity, projects, focus sessions, global search, workspace summary |
+| `server/files.js` | Sandboxed file service: list, read, write, mkdir, create file, rename, delete, count, content search |
 | `server/system.js` | CPU delta sampler, memory, network interfaces, default route, host facts |
 | `server/errors.js` | `HttpError` with status codes |
 
@@ -75,6 +75,8 @@ Every API request and response uses JSON. Errors are `{ "error": "message" }` wi
 | DELETE | `/api/projects/:id` | Delete a project and its folder |
 | POST, DELETE | `/api/recent` | Add a recent item or clear the list |
 | DELETE | `/api/activity` | Clear activity history |
+| GET | `/api/search?q=` | Global search across notes, files, and projects with snippets |
+| GET, POST, DELETE | `/api/focus` | Read focus stats, log a finished session, or clear history |
 
 File operations record activity entries, so the Workspace Activity tab shows real note, file, and project changes.
 
@@ -105,6 +107,7 @@ The Files root itself cannot be renamed or deleted.
 - `projects.json` — array of `{ id, name, type, description, folder, createdAt, updatedAt }`. A seeded `Welcome` project exists on first run.
 - `recent.json` — up to 10 items, de-duplicated by app + path/note ID/title.
 - `activity.json` — up to 40 items; identical file/note events within 45 seconds are merged.
+- `focus.json` — up to 100 finished focus sessions `{ id, label, minutes, completedAt }`; the API returns the newest 12 plus today/all-time totals.
 - Files folder — initial `Welcome.md`, `Projects/Welcome/README.md`, and `Documents`, `Downloads`, `Pictures` folders.
 
 Writes use a temporary file plus rename for JSON, so a crash does not leave half-written JSON. If a JSON file is corrupt, the service logs the problem and falls back to defaults.
@@ -150,9 +153,11 @@ Each app module exports `mount(root, ctx, host)` and returns an optional cleanup
 | `js/apps/notes.js` | Sidebar with search, list, and an autosaving editor (650 ms debounce). The saved-in-memory note is only replaced after the server confirms a write, so typing during a request cannot mark unsaved text as saved. |
 | `js/apps/settings.js` | Appearance, Riff, Taskbar, and System tabs. Controls call `ctx.updatePreferences`; the server is the source of truth. |
 | `js/apps/calculator.js` | Immediate-execution calculator with 14-digit input guard, grouped display, keyboard support when its window is active. |
+| `js/apps/terminal.js` | Thread Shell: a safe command line over the real files/notes/projects/search APIs. Tab completion, command history, `neofetch`, `calc` (shared math parser), `theme`, and `open`. No host shell access. |
+| `js/apps/focus.js` | Pomodoro timer with an SVG progress ring, pause/resume/reset, Space shortcut, chime, and a session log persisted through `/api/focus`. The timer survives window close/reopen within a session. |
 | `js/apps/monitor.js` | Cards, per-core bars, facts, and a 48-sample CPU graph. |
 
-`js/hub.js` renders Workspace (projects, recent, activity), creates and deletes projects, opens files/folders/notes/uploads from recent items, and refreshes periodically. `js/launcher.js` handles search, arrow-key selection, and the guarded power menu. `js/charts.js` draws SVG graphs using inline CSS variables so accent changes update them at once.
+`js/hub.js` renders Workspace (projects, recent, activity), creates and deletes projects, opens files/folders/notes/uploads from recent items, and refreshes periodically. `js/launcher.js` handles app filtering, global search across notes/files/projects via `/api/search`, a safe recursive-descent math parser for inline answers (no `eval`), arrow-key selection over the combined result list, and the guarded power menu. `js/charts.js` draws SVG graphs using inline CSS variables so accent changes update them at once.
 
 ### Riff the raccoon
 

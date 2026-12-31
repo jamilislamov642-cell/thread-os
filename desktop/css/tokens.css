@@ -87,6 +87,18 @@ body[data-accent='rose'] {
   --accent-2: #ab9bff;
   --accent-ink: #270a15;
 }
+body[data-accent='amber'] {
+  --accent: #ffc46b;
+  --accent-rgb: 255 196 107;
+  --accent-2: #ff9d7a;
+  --accent-ink: #2a1704;
+}
+body[data-accent='orchid'] {
+  --accent: #f08cff;
+  --accent-rgb: 240 140 255;
+  --accent-2: #8fb4ff;
+  --accent-ink: #240a2b;
+}
 
 body[data-wallpaper='aurora'] .wallpaper {
   background:
@@ -114,4 +126,18 @@ body[data-wallpaper='graphite'] .wallpaper {
     radial-gradient(ellipse 70% 60% at 50% 0%, rgba(116, 134, 188, 0.14), transparent 64%),
     radial-gradient(ellipse 50% 50% at 96% 96%, rgba(86, 98, 148, 0.1), transparent 62%),
     linear-gradient(180deg, #0b0e18 0%, #070911 60%, #04060c 100%);
+}
+body[data-wallpaper='ember'] .wallpaper {
+  background:
+    radial-gradient(ellipse 60% 58% at 86% 4%, rgba(255, 124, 64, 0.24), transparent 62%),
+    radial-gradient(ellipse 52% 54% at 10% 30%, rgba(255, 74, 110, 0.16), transparent 64%),
+    radial-gradient(ellipse 64% 50% at 52% 108%, rgba(180, 84, 255, 0.12), transparent 62%),
+    linear-gradient(180deg, #12080c 0%, #0b0609 60%, #060406 100%);
+}
+body[data-wallpaper='glacier'] .wallpaper {
+  background:
+    radial-gradient(ellipse 62% 58% at 18% 2%, rgba(96, 226, 255, 0.22), transparent 62%),
+    radial-gradient(ellipse 50% 52% at 94% 28%, rgba(120, 170, 255, 0.16), transparent 64%),
+    radial-gradient(ellipse 66% 52% at 56% 108%, rgba(84, 255, 208, 0.1), transparent 62%),
+    linear-gradient(180deg, #051018 0%, #040b12 60%, #03070c 100%);
 }

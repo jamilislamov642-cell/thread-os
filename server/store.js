@@ -3,9 +3,9 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { HttpError } from './errors.js';
 
-export const APP_IDS = ['browser', 'files', 'notes', 'calculator', 'monitor', 'settings'];
-export const WALLPAPERS = ['aurora', 'midnight', 'nebula', 'graphite'];
-export const ACCENTS = ['sky', 'violet', 'mint', 'rose'];
+export const APP_IDS = ['browser', 'files', 'notes', 'calculator', 'monitor', 'focus', 'terminal', 'settings'];
+export const WALLPAPERS = ['aurora', 'midnight', 'nebula', 'graphite', 'ember', 'glacier'];
+export const ACCENTS = ['sky', 'violet', 'mint', 'rose', 'amber', 'orchid'];
 export const PROJECT_TYPES = ['Starter', 'Writing', 'Design'];
 
 const DEFAULT_PREFERENCES = Object.freeze({
@@ -334,7 +334,8 @@ export function createStore({ dataDir, files }) {
         projects: projects.length,
         notes: listNotes().length,
         files: files.countFiles(''),
-        pinned: getPreferences().pinnedApps.length
+        pinned: getPreferences().pinnedApps.length,
+        focusSessions: listFocus().length
       }
     };
   }
@@ -349,11 +350,89 @@ export function createStore({ dataDir, files }) {
     return { ok: true };
   }
 
+  // ---------- focus sessions ----------
+  function listFocus() {
+    return loadList('focus.json').filter((item) => item && typeof item === 'object');
+  }
+
+  function focusState() {
+    const sessions = listFocus();
+    const today = now().slice(0, 10);
+    const todaySessions = sessions.filter((item) => String(item.completedAt || '').startsWith(today));
+    return {
+      sessions: sessions.slice(0, 12),
+      totalSessions: sessions.length,
+      totalMinutes: sessions.reduce((sum, item) => sum + (Number(item.minutes) || 0), 0),
+      todaySessions: todaySessions.length,
+      todayMinutes: todaySessions.reduce((sum, item) => sum + (Number(item.minutes) || 0), 0)
+    };
+  }
+
+  function addFocus(input = {}) {
+    const minutes = input.minutes;
+    if (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
+      throw new HttpError(400, 'Focus sessions must be a whole number of minutes between 1 and 180.');
+    }
+    const label = cleanString(input.label, 60) || 'Focus session';
+    const session = { id: randomUUID(), label, minutes, completedAt: now() };
+    const list = loadList('focus.json');
+    list.unshift(session);
+    atomicWrite(file('focus.json'), list.slice(0, 100));
+    recordActivity('focus', `Completed a ${minutes}-minute focus session`);
+    return session;
+  }
+
+  function clearFocus() {
+    atomicWrite(file('focus.json'), []);
+    return { ok: true };
+  }
+
+  // ---------- global search ----------
+  function makeSnippet(text, at, length) {
+    const flat = String(text).replace(/\s+/g, ' ');
+    const start = Math.max(0, at - 34);
+    const end = Math.min(flat.length, at + length + 56);
+    const slice = flat.slice(start, end).trim();
+    return `${start > 0 ? '…' : ''}${slice}${end < flat.length ? '…' : ''}`;
+  }
+
+  function searchAll(rawQuery) {
+    const query = cleanString(rawQuery, 80);
+    if (query.length < 1) throw new HttpError(400, 'Type something to search for.');
+    const needle = query.toLowerCase();
+
+    const notes = listNotes().map((note) => {
+      const title = String(note.title || '');
+      const body = String(note.body || '');
+      const titleHit = title.toLowerCase().includes(needle);
+      const at = body.toLowerCase().indexOf(needle);
+      if (!titleHit && at < 0) return null;
+      return {
+        id: note.id,
+        title: title || 'Untitled note',
+        snippet: at >= 0 ? makeSnippet(body, at, needle.length) : body.replace(/\s+/g, ' ').trim().slice(0, 96),
+        updatedAt: note.updatedAt,
+        score: (titleHit ? 3 : 0) + (at >= 0 ? 1 : 0)
+      };
+    }).filter(Boolean).sort((a, b) => b.score - a.score || String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 6)
+      .map(({ score, ...rest }) => rest);
+
+    const fileHits = files.search(needle, { limit: 6 });
+
+    const projects = listProjects().filter((project) => `${project.name} ${project.type} ${project.description || ''}`.toLowerCase().includes(needle))
+      .slice(0, 4)
+      .map((project) => ({ id: project.id, name: project.name, type: project.type, folder: project.folder, itemCount: project.itemCount }));
+
+    return { query, notes, files: fileHits, projects, total: notes.length + fileHits.length + projects.length };
+  }
+
   return {
     dataDir, filesDir: files.root, root: files.root,
     getPreferences, savePreferences,
     listNotes, createNote, updateNote, deleteNote,
     addRecent, clearRecent, recordActivity, clearActivity,
-    listProjects, createProject, deleteProject, workspace
+    listProjects, createProject, deleteProject, workspace,
+    listFocus, focusState, addFocus, clearFocus,
+    searchAll
   };
 }

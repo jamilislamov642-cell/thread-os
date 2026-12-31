@@ -139,7 +139,7 @@ export function createFileService({ filesDir }) {
     if (!rel) throw new HttpError(400, 'Choose a file to save.');
     const parent = path.dirname(abs);
     if (!fs.existsSync(parent) || !fs.statSync(parent).isDirectory()) throw new HttpError(404, 'The parent folder no longer exists.');
-    resolvePath(path.posix.dirname(rel));
+    if (path.posix.dirname(rel) !== '.') resolvePath(path.posix.dirname(rel));
     if (fs.existsSync(abs)) {
       const stat = fs.statSync(abs);
       if (!stat.isFile()) throw new HttpError(400, 'That item is not a file.');
@@ -216,5 +216,66 @@ export function createFileService({ filesDir }) {
     }
   }
 
-  return { root, list, read, write, mkdir, createFile, rename, remove, countFiles, cleanRel };
+  function makeSnippet(text, at, length) {
+    const flat = text.replace(/\s+/g, ' ');
+    const start = Math.max(0, at - 34);
+    const end = Math.min(flat.length, at + length + 56);
+    const slice = flat.slice(start, end).trim();
+    return `${start > 0 ? '…' : ''}${slice}${end < flat.length ? '…' : ''}`;
+  }
+
+  function search(rawQuery, { limit = 8, maxVisited = 600 } = {}) {
+    const needle = String(rawQuery || '').trim().toLowerCase();
+    if (!needle) return [];
+    const found = [];
+    let visited = 0;
+    const walk = (dirAbs, rel, depth) => {
+      if (depth > 6 || visited >= maxVisited) return;
+      let entries;
+      try { entries = fs.readdirSync(dirAbs, { withFileTypes: true }); } catch { return; }
+      for (const dirent of entries) {
+        if (visited >= maxVisited) return;
+        if (dirent.name.startsWith('.') || dirent.isSymbolicLink()) continue;
+        const abs = path.join(dirAbs, dirent.name);
+        const relPath = rel ? `${rel}/${dirent.name}` : dirent.name;
+        if (dirent.isDirectory()) { walk(abs, relPath, depth + 1); continue; }
+        if (!dirent.isFile()) continue;
+        visited += 1;
+        try {
+          const stat = fs.statSync(abs);
+          const nameHit = dirent.name.toLowerCase().includes(needle);
+          let contentHit = false;
+          let snippet = '';
+          if (stat.size <= MAX_TEXT_FILE) {
+            const buffer = fs.readFileSync(abs);
+            if (isProbablyText(buffer, dirent.name)) {
+              const text = buffer.toString('utf8');
+              const at = text.toLowerCase().indexOf(needle);
+              if (at >= 0) {
+                contentHit = true;
+                snippet = makeSnippet(text, at, needle.length);
+              } else if (nameHit) {
+                snippet = text.replace(/\s+/g, ' ').trim().slice(0, 96);
+              }
+            }
+          }
+          if (nameHit || contentHit) {
+            found.push({
+              path: relPath,
+              name: dirent.name,
+              folder: rel,
+              snippet,
+              modified: stat.mtime.toISOString(),
+              score: (nameHit ? 3 : 0) + (contentHit ? 1 : 0)
+            });
+          }
+        } catch { /* unreadable entries are skipped */ }
+      }
+    };
+    walk(root, '', 0);
+    found.sort((a, b) => b.score - a.score || String(b.modified).localeCompare(String(a.modified)) || a.name.localeCompare(b.name));
+    return found.slice(0, limit).map(({ score, ...rest }) => rest);
+  }
+
+  return { root, list, read, write, mkdir, createFile, rename, remove, countFiles, cleanRel, search };
 }

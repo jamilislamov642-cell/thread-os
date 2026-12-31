@@ -34,8 +34,8 @@ after(async () => {
 
 test('data paths can be redirected with environment variables', () => {
   const paths = buildDataPaths({ THREADOS_DATA_DIR: '/tmp/threados-a', THREADOS_FILES_DIR: '/tmp/threados-b' });
-  assert.equal(paths.dataDir, '/tmp/threados-a');
-  assert.equal(paths.filesDir, '/tmp/threados-b');
+  assert.equal(paths.dataDir, path.resolve('/tmp/threados-a'));
+  assert.equal(paths.filesDir, path.resolve('/tmp/threados-b'));
 });
 
 test('health, desktop shell, and static asset security', async () => {
@@ -70,7 +70,7 @@ test('preferences start with defaults, validate input, and save changes', async 
   assert.equal(initial.body.wallpaper, 'aurora');
   assert.equal(initial.body.accent, 'sky');
   assert.equal(initial.body.animations, true);
-  assert.equal(initial.body.pinnedApps.length, 6);
+  assert.equal(initial.body.pinnedApps.length, 8);
   assert.equal(initial.body.raccoon.enabled, true);
 
   const saved = await call('PATCH', '/api/preferences', {
@@ -175,6 +175,11 @@ test('files are sandboxed and support full text file management', async () => {
   assert.equal(folderDelete.status, 200);
   assert.equal((await call('GET', '/api/files?path=Documents%2FReports')).status, 404);
 
+  const rootFile = await call('PUT', '/api/files/content', { path: 'scratch.md', content: 'Root level note.\n' });
+  assert.equal(rootFile.status, 200);
+  assert.equal(rootFile.body.path, 'scratch.md');
+  assert.equal((await call('GET', '/api/files/content?path=scratch.md')).body.content, 'Root level note.\n');
+
   const rootDelete = await call('DELETE', '/api/files?path=');
   assert.equal(rootDelete.status, 400);
 });
@@ -236,6 +241,75 @@ test('recent items, activity clearing, and workspace counts stay consistent', as
   assert.equal(workspace.body.counts.projects, workspace.body.projects.length);
   assert.ok(workspace.body.counts.files >= 1);
   assert.ok(workspace.body.counts.notes >= 1);
+});
+
+test('focus sessions validate input, log totals, and can be cleared', async () => {
+  const empty = await call('GET', '/api/focus');
+  assert.equal(empty.status, 200);
+  assert.equal(empty.body.totalSessions, 0);
+  assert.deepEqual(empty.body.sessions, []);
+
+  assert.equal((await call('POST', '/api/focus', { minutes: 0 })).status, 400);
+  assert.equal((await call('POST', '/api/focus', { minutes: 500 })).status, 400);
+  assert.equal((await call('POST', '/api/focus', { minutes: 12.5 })).status, 400);
+  assert.equal((await call('POST', '/api/focus', { minutes: '25' })).status, 400);
+
+  const first = await call('POST', '/api/focus', { minutes: 25, label: 'Write release notes' });
+  assert.equal(first.status, 201);
+  assert.equal(first.body.minutes, 25);
+  assert.equal(first.body.label, 'Write release notes');
+  assert.ok(first.body.completedAt);
+
+  const second = await call('POST', '/api/focus', { minutes: 15 });
+  assert.equal(second.status, 201);
+  assert.equal(second.body.label, 'Focus session');
+
+  const state = await call('GET', '/api/focus');
+  assert.equal(state.body.totalSessions, 2);
+  assert.equal(state.body.totalMinutes, 40);
+  assert.equal(state.body.todaySessions, 2);
+  assert.equal(state.body.todayMinutes, 40);
+  assert.equal(state.body.sessions[0].minutes, 15);
+
+  const workspace = await call('GET', '/api/workspace');
+  assert.equal(workspace.body.counts.focusSessions, 2);
+  assert.ok(workspace.body.activity.some((item) => item.kind === 'focus' && item.text === 'Completed a 25-minute focus session'));
+
+  const cleared = await call('DELETE', '/api/focus');
+  assert.equal(cleared.status, 200);
+  assert.equal((await call('GET', '/api/focus')).body.totalSessions, 0);
+});
+
+test('global search finds notes, files, and projects with validation and snippets', async () => {
+  assert.equal((await call('GET', '/api/search?q=')).status, 400);
+  assert.equal((await call('GET', '/api/search?q=%20%20')).status, 400);
+
+  const note = await call('POST', '/api/notes', { title: 'Quarterly Roadmap', body: 'Ship the scheduler and the palette before Friday.' });
+  assert.equal(note.status, 201);
+  await call('POST', '/api/files/file', { path: 'Documents', name: 'roadmap-notes.md', content: 'Milestones for the roadmap: scheduler, palette, focus timer.\n' });
+  const project = await call('POST', '/api/projects', { name: 'Roadmap Lab', type: 'Planning', description: 'Planning space' });
+  assert.equal(project.status, 201);
+
+  const found = await call('GET', '/api/search?q=roadmap');
+  assert.equal(found.status, 200);
+  assert.equal(found.body.query, 'roadmap');
+  assert.equal(found.body.notes[0].title, 'Quarterly Roadmap');
+  assert.equal(found.body.notes[0].score, undefined);
+  assert.ok(found.body.files.some((file) => file.path === 'Documents/roadmap-notes.md' && /roadmap/i.test(file.snippet)));
+  assert.ok(found.body.projects.some((item) => item.id === project.body.id));
+  assert.equal(found.body.total, found.body.notes.length + found.body.files.length + found.body.projects.length);
+
+  const contentOnly = await call('GET', '/api/search?q=Friday');
+  assert.equal(contentOnly.body.notes.length, 1);
+  assert.match(contentOnly.body.notes[0].snippet, /Friday/);
+
+  const none = await call('GET', '/api/search?q=zzzznomatchzzzz');
+  assert.equal(none.status, 200);
+  assert.equal(none.body.total, 0);
+
+  await call('DELETE', `/api/notes/${encodeURIComponent(note.body.id)}`);
+  await call('DELETE', `/api/projects/${encodeURIComponent(project.body.id)}`);
+  await call('DELETE', `/api/files?path=${encodeURIComponent('Documents/roadmap-notes.md')}`);
 });
 
 test('system endpoint returns live readings from this machine', async () => {

@@ -18,7 +18,7 @@ export function mount(root, ctx) {
           <p class="settings-lead">Set the mood of your desktop. Every change applies right away.</p>
           <div class="set-group">
             <h3>Wallpaper</h3>
-            <p>Four calm, dark backdrops drawn for Thread OS.</p>
+            <p>Six calm, dark backdrops drawn for Thread OS — pick the mood.</p>
             <div class="wallpaper-grid">
               ${WALLPAPERS.map((item) => `<button class="wallpaper-option" type="button" data-wallpaper-choice="${item.id}" aria-pressed="false"><span class="swatch"></span><span class="swatch-label">${item.name}</span></button>`).join('')}
             </div>
